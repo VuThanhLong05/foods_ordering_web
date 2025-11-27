@@ -1,0 +1,48 @@
+.admin-wrapper {
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 260px;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    color: white;
+    min-height: 100vh;
+}
+
+.sidebar-header span {
+    font-size: 35px;
+}
+
+.user-box img {
+    width: 60px;
+    height: 60px;
+}
+
+.nav-link {
+    color: #eee;
+    padding: 12px 20px;
+    font-size: 15px;
+}
+
+.nav-link:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+}
+
+.logout a {
+    margin-top: 100px;
+}
+
+/* HEADER */
+.admin-header {
+    height: 70px;
+    background: #fff;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+/* CONTENT AREA */
+.content-area {
+    background: #f5f7fa;
+}
