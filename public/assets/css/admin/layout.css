@@ -5,7 +5,7 @@
 /* SIDEBAR */
 .sidebar {
     width: 260px;
-    background: rgba(0,0,0,0.75);
+    background: rgba(194, 27, 27, 0.75);
     backdrop-filter: blur(8px);
     color: white;
     min-height: 100vh;

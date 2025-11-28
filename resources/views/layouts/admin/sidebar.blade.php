@@ -4,26 +4,32 @@
         <span class="fw-bold fs-4 text-white">Trang Admin</span>
     </div>
 
-    <div class="user-box text-center text-white p-3">
+    <!-- <div class="user-box text-center text-white p-3">
         <img src="https://i.pravatar.cc/60" class="rounded-circle mb-2">
         <div class="fw-bold">{{ auth()->user()->name ?? 'longvt' }}</div>
         <div class="small opacity-75">Trang cá nhân</div>
-    </div>
+    </div> -->
 
     <ul class="nav flex-column mt-3">
         <li class="nav-item">
             <a class="nav-link" href="#">
-                <i class="bi bi-house"></i> Trang chủ
+                <i class="bi bi-house"></i> Thống kê
             </a>
         </li>
 
-        <li class="nav-item">
+        <!-- <li class="nav-item">
             <a class="nav-link" href="#">
                 <i class="bi bi-calendar-week"></i> Nghỉ phép, Remote, OT
             </a>
-        </li>
+        </li> -->
 
         <li class="nav-item">
+            <a class="nav-link" href="#">
+                <i class="bi bi-people"></i> Tài khoản
+            </a>
+        </li>
+
+        <!-- <li class="nav-item">
             <a class="nav-link" href="#">
                 <i class="bi bi-pencil-square"></i> Đơn đăng ký
             </a>
@@ -33,12 +39,12 @@
             <a class="nav-link" href="#">
                 <i class="bi bi-people"></i> Nhân sự
             </a>
-        </li>
+        </li> -->
 
-        <li class="nav-item logout">
+        <!-- <li class="nav-item logout">
             <a class="nav-link text-danger" href="#">
                 <i class="bi bi-box-arrow-left"></i> Đăng xuất
             </a>
-        </li>
+        </li> -->
     </ul>
 </div>
