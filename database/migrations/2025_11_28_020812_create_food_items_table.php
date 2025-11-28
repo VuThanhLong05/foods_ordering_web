@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('category_id');
             $table->string('name');
-            $table->string('image_path')->nullable();
             $table->text('description')->nullable();
+            $table->string('image_path')->nullable();
             $table->decimal('price', 8, 2);
             $table->integer('pre_time')->comment('Preparation time in minutes');
             $table->boolean('is_featured')->default(false);
