@@ -3,8 +3,10 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\FoodItemController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\PromotionController;
+>>>>>>> routes/web.php
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -39,6 +41,18 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
         Route::delete('/admin/force-delete/{id}', [CategoryController::class, 'forceDelete'])->name('forceDelete');
     });
 
+    Route::prefix('food-items')->name('food_items.')->group(function () {
+        Route::get('/', [FoodItemController::class, 'index'])->name('index');
+        Route::post('store/', [FoodItemController::class, 'store'])->name('store');
+        Route::delete('destroy/{id}', [FoodItemController::class, 'destroy'])->name('destroy');
+        Route::get('/create', [FoodItemController::class, 'create'])->name('create');
+        Route::get('/edit/{id}', [FoodItemController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [FoodItemController::class, 'update'])->name('update');
+        Route::get('/show/{slug}', [FoodItemController::class, 'show'])->name('show');
+        Route::get('/deleted-food-items/',[FoodItemController::class,'deleted'])->name('deleted');
+        Route::delete('/force-delete/{id}', [FoodItemController::class, 'forceDelete'])->name('forceDelete');
+        Route::patch('/restore/{id}', [FoodItemController::class, 'restore'])->name('restore');
+
     Route::prefix('promotion')->name('promotion.')->group(function () {
         Route::get('/', [PromotionController::class, 'index'])->name('index');
         Route::get('/show/{id}', [PromotionController::class, 'show'])->name('show');
@@ -50,6 +64,7 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
         Route::put('/update/{id}', [PromotionController::class, 'update'])->name('update');
         Route::delete('/destroy/{id}', [PromotionController::class, 'destroy'])->name('destroy');
         Route::delete('/force-delete/{id}', [PromotionController::class, 'forceDelete'])->name('forceDelete');
+
     });
 });
 
