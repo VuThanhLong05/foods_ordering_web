@@ -32,7 +32,7 @@
                     <th scope="row">#{{ $loop->iteration }}</th>
                     <td>{{ $listSoftDelete->name }}</td>
                     <td>{{ $listSoftDelete->description }}</td>
-                    <td>{{ $listSoftDelete->deleted_at }}</td>
+                    <td>{{ $listSoftDelete->deleted_at->format('d/m/Y H:i:s') }}</td>
                     <td>
                         <a href="{{ route('admin.category.restore', $listSoftDelete->id) }}"
                             class="btn btn-success" title="Khôi phục"><i class="bi bi-arrow-clockwise"></i></a>
