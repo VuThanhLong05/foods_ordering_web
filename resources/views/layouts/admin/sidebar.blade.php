@@ -37,8 +37,8 @@
         </li>
 
         <li class="nav-item">
-            <a class="nav-link" href="#">
-                <i class="bi bi-search"></i> Tài khoản
+            <a class="nav-link" href="{{ route('admin.user.index') }}">
+                <i class="bi bi-person-circle"></i> Tài khoản
             </a>
         </li>
 

@@ -2,9 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AdminController;
-use App\Http\Controllers\Admin\FoodItemController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\FoodItemController;
 use App\Http\Controllers\Admin\PromotionController;
 
 // Route::get('/', function () {
@@ -24,10 +26,8 @@ Route::middleware('auth')->group(function () {
 // Admin
 Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
 
-    // Dashboard
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
 
-    // Category
     Route::prefix('category')->name('category.')->group(function () {
         Route::get('/', [CategoryController::class, 'index'])->name('index');
         Route::get('/listSoftDeletes', [CategoryController::class, 'listSoftDeletes'])->name('listSoftDeletes');
@@ -64,6 +64,24 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
         Route::put('/update/{id}', [PromotionController::class, 'update'])->name('update');
         Route::delete('/destroy/{id}', [PromotionController::class, 'destroy'])->name('destroy');
         Route::delete('/force-delete/{id}', [PromotionController::class, 'forceDelete'])->name('forceDelete');
+    });
+
+    Route::prefix('user')->name('user.')->group(function () {
+        Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::get('/show/{id}', [UserController::class, 'show'])->name('show');
+        Route::get('/listSoftDeletes', [UserController::class, 'listSoftDeletes'])->name('listSoftDeletes');
+        Route::get('/restore/{id}', [UserController::class, 'restore'])->name('restore');
+        Route::get('/create', [UserController::class, 'create'])->name('create');
+        Route::post('/store', [UserController::class, 'store'])->name('store');
+        Route::get('/edit/{id}', [UserController::class, 'edit'])->name('edit');
+        Route::put('/update/{id}', [UserController::class, 'update'])->name('update');
+        Route::delete('/destroy/{id}', [UserController::class, 'destroy'])->name('destroy');
+        Route::delete('/force-delete/{id}', [UserController::class, 'forceDelete'])->name('forceDelete');
+    });
+
+    Route::prefix('customer')->name('customer.')->group(function () {
+        Route::get('/', [CustomerController::class, 'index'])->name('index');
+        Route::get('/show/{id}', [CustomerController::class, 'show'])->name('show');
     });
 });
 

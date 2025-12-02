@@ -76,7 +76,7 @@
                     </div>
                 </div>
 
-                
+
                 <div class="mb-3">
                     <label for="image" class="form-label">Hình ảnh món ăn</label>
                     <input type="file" class="form-control" id="image" name="image" accept="image/*">
@@ -121,4 +121,4 @@
 @endsection
 @push('scripts')
     <script src="{{ asset('assets/js/admin/foodItem/edit.js') }}"></script>
-@endpush    
+@endpush

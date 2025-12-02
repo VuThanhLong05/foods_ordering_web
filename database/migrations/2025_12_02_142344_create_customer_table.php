@@ -7,33 +7,34 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
-     */
-    public function up(): void
-    {
-        Schema::create('customer', function (Blueprint $table) {
-            $table->id();
-            $table->string('guest_cookie', 255)->nullable(); 
+
+ * Run the migrations.
+ */
+public function up(): void
+{
+    Schema::create('customers', function (Blueprint $table) {
+        $table->id();
+        $table->string('guest_cookie', 255)->nullable();
 
 
-            $table->string('name', 255);
+        $table->string('name', 255)->nullable();
 
 
-            $table->string('phone', 20);
+        $table->string('phone', 20)->nullable();
 
 
-            $table->string('email', 150)->unique()->nullable(); // Nên thêm unique cho email
+        $table->string('email', 150)->unique()->nullable();
 
 
-            $table->timestamps();
-        });
-    }
+        $table->timestamps();
+    });
+}
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::dropIfExists('customer');
-    }
+/**
+ * Reverse the migrations.
+ */
+public function down(): void
+{
+    Schema::dropIfExists('customer');
+}
 };
