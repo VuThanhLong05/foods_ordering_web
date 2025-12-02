@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\FoodItemController;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -23,6 +24,19 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
 
     // Dashboard
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+
+    Route::prefix('food-items')->name('food_items.')->group(function () {
+        Route::get('/', [FoodItemController::class, 'index'])->name('index');
+        Route::post('store/', [FoodItemController::class, 'store'])->name('store');
+        Route::delete('destroy/{id}', [FoodItemController::class, 'destroy'])->name('destroy');
+        Route::get('/create', [FoodItemController::class, 'create'])->name('create');
+        Route::get('/edit/{id}', [FoodItemController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [FoodItemController::class, 'update'])->name('update');
+        Route::get('/show/{slug}', [FoodItemController::class, 'show'])->name('show');
+        Route::get('/deleted-food-items/',[FoodItemController::class,'deleted'])->name('deleted');
+        Route::delete('/force-delete/{id}', [FoodItemController::class, 'forceDelete'])->name('forceDelete');
+        Route::patch('/restore/{id}', [FoodItemController::class, 'restore'])->name('restore');
+    });
 });
 
 require __DIR__ . '/auth.php';
