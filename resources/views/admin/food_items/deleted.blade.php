@@ -39,8 +39,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($deletedFoodItems as $deletedFoodItem)
-                        @if($deletedFoodItem->is_deleted)
+                    @forelse ($deletedFoodItems as $deletedFoodItem)
                             <tr>
                                 <th scope="row">#{{ $loop->iteration }}</th>
                                 <td>{{ $deletedFoodItem->name }}</td>
@@ -48,11 +47,6 @@
                                 <td>{{ $deletedFoodItem->created_at?->format('d/m/Y H:i') ?? 'Chưa xác định    ' }}</td>
                                 <td>{{ $deletedFoodItem->deleted_at?->format('d/m/Y H:i') ?? 'Chưa xác định    ' }}</td>
                                 <td class="d-flex flex-nowrap gap-2">
-                                    {{-- <a href="{{ route('admin.food_items.restore', $deletedFoodItem->id) }}"
-                                        class="btn btn-primary ">
-                                        <i class="bi bi-arrow-clockwise"></i>
-                                    </a> --}}
-
                                     <form action="{{ route('admin.food_items.restore', $deletedFoodItem->id) }}" method="POST"
                                         class="d-inline">
                                         @csrf
@@ -74,12 +68,12 @@
                                     </form>
                                 </td>
                             </tr>
-                        @else
+                        @empty
                             <tr>
-                                <td colspan="4" class="text-center">Không có món ăn nào đã xóa</td>
+                                <td colspan="6" class="text-center">Không có món ăn nào đã xóa</td>
                             </tr>
-                        @endif
-                    @endforeach
+                        
+                    @endforelse
                 </tbody>
             </table>
             <div>

@@ -52,9 +52,9 @@
 
                                 <td class="text-center">
                                     @if ($foodItem->status)
-                                        <i class="bi bi-check-lg text-success"></i>
+                                        <span class="badge bg-success" style="height: 1.3rem;">Đang hoạt động</span>
                                     @else
-                                        <i class="bi bi-x-lg text-danger"></i>
+                                       <span class="badge bg-danger" style="height: 1.3rem;">Ngừng hoạt động</span>
                                     @endif
                                 </td>
 

@@ -11,18 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('customer', function (Blueprint $table) {
+        Schema::create('customers', function (Blueprint $table) {
             $table->id();
             $table->string('guest_cookie', 255)->nullable(); 
 
 
-            $table->string('name', 255);
+            $table->string('name', 255)->nullable();
 
 
-            $table->string('phone', 20);
+            $table->string('phone', 20)->nullable();
 
 
-            $table->string('email', 150)->unique()->nullable(); // Nên thêm unique cho email
+            $table->string('email', 150)->unique()->nullable(); 
 
 
             $table->timestamps();

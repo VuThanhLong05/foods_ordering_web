@@ -7,7 +7,7 @@
         <div class="card-body ">
             <form action="{{ route('admin.food_items.update',$foodItem->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
-                @method('PUT');
+                @method('PUT')
                 <h2>Sửa Món ăn</h2>
                 <hr>
                 <div class="mb-3">
