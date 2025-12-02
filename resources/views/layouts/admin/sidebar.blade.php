@@ -24,6 +24,12 @@
         </li>
 
         <li class="nav-item">
+            <a class="nav-link" href="{{ route('admin.food_items.index') }}">
+                <i class="bi bi-journal-text"></i> Món ăn
+            </a>
+        </li>
+
+        <li class="nav-item">
             <a class="nav-link" href="{{ route('admin.promotion.index') }}">
                 <i class="bi bi-tags-fill"></i>
                 Khuyến mãi
@@ -36,11 +42,6 @@
             </a>
         </li>
 
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('admin.food_items.index') }}">
-                <i class="bi bi-journal-text"></i> Món ăn
-            </a>
-        </li>
         <!-- <li class="nav-item">
             <a class="nav-link" href="#">
                 <i class="bi bi-pencil-square"></i> Đơn đăng ký
