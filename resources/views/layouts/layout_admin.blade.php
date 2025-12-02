@@ -28,6 +28,14 @@
 
             {{-- Nội dung --}}
             <div class="p-4">
+                {{-- Flash Messages --}}
+                @if(session('message'))
+                <div class="alert alert-success alert-dismissible fade show" role="alert" id="flash-message">
+                    {{ session('message') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                @endif
+
                 @yield('content')
             </div>
 
@@ -41,9 +49,9 @@
     {{-- Bootstrap JS --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-    {{-- Custom Scripts --}}
-    @stack('scripts')
 
+    {{-- Custom JS --}}
+    <script src="{{ asset('assets/js/admin/layout.js') }}"></script>
 </body>
 
 </html>

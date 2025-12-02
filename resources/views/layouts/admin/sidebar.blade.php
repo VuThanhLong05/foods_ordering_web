@@ -12,16 +12,23 @@
 
     <ul class="nav flex-column mt-3">
         <li class="nav-item">
-            <a class="nav-link" href="#">
+            <a class="nav-link" href="{{ route('admin.dashboard') }}">
                 <i class="bi bi-house"></i> Thống kê
             </a>
         </li>
 
-        <!-- <li class="nav-item">
-            <a class="nav-link" href="#">
-                <i class="bi bi-calendar-week"></i> Nghỉ phép, Remote, OT
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('admin.category.index') }}">
+                <i class="bi bi-calendar-week"></i> Danh mục
             </a>
-        </li> -->
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('admin.promotion.index') }}">
+                <i class="bi bi-tags-fill"></i>
+                Khuyến mãi
+            </a>
+        </li>
 
         <li class="nav-item">
             <a class="nav-link" href="#">
