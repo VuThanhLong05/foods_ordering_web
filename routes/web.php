@@ -3,7 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\AdminController;
-use App\Http\Controllers\Admin\Category\CategoryController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\PromotionController;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -36,6 +37,19 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
         Route::put('/update/{id}', [CategoryController::class, 'update'])->name('update');
         Route::delete('/destroy/{id}', [CategoryController::class, 'destroy'])->name('destroy');
         Route::delete('/admin/force-delete/{id}', [CategoryController::class, 'forceDelete'])->name('forceDelete');
+    });
+
+    Route::prefix('promotion')->name('promotion.')->group(function () {
+        Route::get('/', [PromotionController::class, 'index'])->name('index');
+        Route::get('/show/{id}', [PromotionController::class, 'show'])->name('show');
+        Route::get('/listSoftDeletes', [PromotionController::class, 'listSoftDeletes'])->name('listSoftDeletes');
+        Route::get('/restore/{id}', [PromotionController::class, 'restore'])->name('restore');
+        Route::get('/create', [PromotionController::class, 'create'])->name('create');
+        Route::post('/store', [PromotionController::class, 'store'])->name('store');
+        Route::get('/edit/{id}', [PromotionController::class, 'edit'])->name('edit');
+        Route::put('/update/{id}', [PromotionController::class, 'update'])->name('update');
+        Route::delete('/destroy/{id}', [PromotionController::class, 'destroy'])->name('destroy');
+        Route::delete('/force-delete/{id}', [PromotionController::class, 'forceDelete'])->name('forceDelete');
     });
 });
 
