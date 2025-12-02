@@ -33,6 +33,6 @@ class Category extends Model
 
     public function food_items()
     {
-        return $this->hasMany(food_item::class);
+        return $this->hasMany(FoodItem::class);
     }
 }
