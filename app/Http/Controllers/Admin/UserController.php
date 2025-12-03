@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\UserRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Http\Requests\UserRequest;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
@@ -31,17 +32,11 @@ class UserController extends Controller
             ->with('message', 'Khôi phục người dùng thành công');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('admin.Users.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(UserRequest $request)
     {
         $data = $request->validated();
@@ -52,34 +47,34 @@ class UserController extends Controller
             ->with('message', 'Thêm người dùng thành công');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         $user = User::findOrFail($id);
         return view('admin.Users.show', compact('user'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $user = User::findOrFail($id);
         return view('admin.Users.edit', compact('user'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UserRequest $request, string $id)
     {
         $user = User::findOrFail($id);
         $data = $request->validated();
 
-        if (!empty($data['password'])) {
-            $data['password'] = Hash::make($data['password']);
+        unset($data['old_password']);
+
+        if ($request->filled('password')) {
+
+            if (!Hash::check($request->old_password, $user->password)) {
+                return back()
+                    ->withErrors(['old_password' => 'Mật khẩu cũ không chính xác.'])
+                    ->withInput();
+            }
+
+            $data['password'] = Hash::make($request->password);
         } else {
             unset($data['password']);
         }
@@ -91,9 +86,6 @@ class UserController extends Controller
             ->with('message', 'Sửa người dùng thành công');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
         $user = User::findOrFail($id);

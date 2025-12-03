@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+
 class UserRequest extends FormRequest
 {
     /**
@@ -18,7 +21,8 @@ class UserRequest extends FormRequest
      */
     public function rules(): array
     {
-        $userId = $this->route('user') ? $this->route('user')->id : null;
+        // Lấy userId từ route, nếu có (cho việc update)
+        $userId = $this->route('id');
 
         $rules = [
             'name' => 'required|string|max:150',
@@ -26,28 +30,20 @@ class UserRequest extends FormRequest
                 'required',
                 'email',
                 'max:150',
-                'unique:users,email,' . ($userId ?? 'NULL'),
+                Rule::unique('users')->ignore($userId),
             ],
-
-            // Các trường mới được thêm vào:
-            'phone' => 'nullable|string|max:30', // Max 30 theo CSDL
+            'phone' => 'nullable|string|max:30',
             'address' => 'nullable|string|max:255',
-            'role' => 'required|in:owner,admin,customer', // Phải là một trong các giá trị ENUM
+            'role' => 'required|in:owner,admin,customer',
         ];
 
-        // LOGIC MẬT KHẨU
-
-        // 1. Tạo mới (POST): Mật khẩu là bắt buộc
         if ($this->isMethod('post')) {
             $rules['password'] = 'required|string|min:8|confirmed';
-        }
-        // 2. Cập nhật (PUT/PATCH): Mật khẩu là tùy chọn, chỉ validate nếu có nhập
-        else {
-            // Kiểm tra xem trường password có tồn tại và khác rỗng không
-            if ($this->has('password') && $this->get('password')) {
-                 $rules['password'] = 'nullable|string|min:8|confirmed';
+        } else {
+            if ($this->filled('password')) {
+                $rules['password'] = 'nullable|string|min:8|confirmed';
             } else {
-                 $rules['password'] = 'nullable'; // Nếu không nhập, không cần validation min:8
+                $rules['password'] = 'nullable';
             }
         }
 
@@ -55,19 +51,18 @@ class UserRequest extends FormRequest
     }
 
     /**
-     * Lấy các thông báo lỗi tùy chỉnh.
+     * Thông báo lỗi tùy chỉnh.
      */
     public function messages(): array
     {
         return [
-            // RULES CŨ
             'name.required' => 'Tên người dùng là bắt buộc.',
             'name.string' => 'Tên người dùng phải là chuỗi ký tự.',
-            'name.max' => 'Tên người dùng không được vượt quá 150 ký tự.', // Sửa max
+            'name.max' => 'Tên người dùng không được vượt quá 150 ký tự.',
 
             'email.required' => 'Email là bắt buộc.',
             'email.email' => 'Email phải có định dạng hợp lệ.',
-            'email.max' => 'Email không được vượt quá 150 ký tự.', // Sửa max
+            'email.max' => 'Email không được vượt quá 150 ký tự.',
             'email.unique' => 'Email này đã được sử dụng.',
 
             'password.required' => 'Mật khẩu là bắt buộc.',
@@ -75,7 +70,6 @@ class UserRequest extends FormRequest
             'password.min' => 'Mật khẩu phải có ít nhất 8 ký tự.',
             'password.confirmed' => 'Xác nhận mật khẩu không khớp.',
 
-            // RULES MỚI
             'role.required' => 'Vai trò của người dùng là bắt buộc.',
             'role.in' => 'Vai trò phải là một trong các giá trị hợp lệ (owner, admin, customer).',
 
@@ -85,7 +79,7 @@ class UserRequest extends FormRequest
     }
 
     /**
-     * Lấy các thuộc tính tùy chỉnh (dùng trong thông báo lỗi).
+     * Thuộc tính tùy chỉnh (hiển thị tên field trong thông báo lỗi).
      */
     public function attributes(): array
     {
