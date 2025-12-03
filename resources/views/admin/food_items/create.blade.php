@@ -55,10 +55,10 @@
                             <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                     </div>
-                   
+
                 </div>
 
-                
+
                 <div class="mb-3">
                     <label for="image" class="form-label">Hình ảnh món ăn</label>
                     <input type="file" class="form-control" id="image" name="image" accept="image/*">

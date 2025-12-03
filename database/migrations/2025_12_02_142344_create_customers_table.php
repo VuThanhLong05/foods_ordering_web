@@ -7,13 +7,14 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
+
      * Run the migrations.
      */
     public function up(): void
     {
         Schema::create('customers', function (Blueprint $table) {
             $table->id();
-            $table->string('guest_cookie', 255)->nullable(); 
+            $table->string('guest_cookie', 255)->nullable();
 
 
             $table->string('name', 255)->nullable();
@@ -22,7 +23,7 @@ return new class extends Migration
             $table->string('phone', 20)->nullable();
 
 
-            $table->string('email', 150)->unique()->nullable(); 
+            $table->string('email', 150)->unique()->nullable();
 
 
             $table->timestamps();
