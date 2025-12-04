@@ -34,6 +34,7 @@ class CategoryRequest extends FormRequest
                 // 2. Sử dụng Rule::unique()->ignore() để loại trừ ID hiện tại
                 Rule::unique('categories', 'name')->ignore($categoryId),
             ],
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'description' => 'nullable|string',
         ];
     }

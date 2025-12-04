@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\FoodItem;
 use App\Models\Promotion;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -23,6 +24,7 @@ class DatabaseSeeder extends Seeder
         //     'email' => 'test@example.com',
         // ]);
 
-        Promotion::factory()->count(20)->create();
+        // Promotion::factory()->count(20)->create();
+        FoodItem::factory()->count(20)->create();
     }
 }

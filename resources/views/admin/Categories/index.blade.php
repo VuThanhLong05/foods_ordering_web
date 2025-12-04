@@ -20,22 +20,25 @@
 <div class="card shadow-sm">
     <div class="card-body">
 
-        <table class="table table-hover align-middle">
+        <table class="table table-hover align-middle" style="text-align: center;">
             <thead>
                 <tr>
                     <th scope="col">STT</th>
                     <th scope="col">Tên danh mục</th>
+                    <th scope="col">Hình ảnh</th>
                     <th scope="col">Mô tả</th>
                     <th scope="col" style="width: 130px">Hành động</th>
                 </tr>
             </thead>
             <tbody>
-                {{-- SỬ DỤNG @forelse ĐỂ XỬ LÝ KHI DANH SÁCH TRỐNG --}}
                 @forelse ($categories as $category)
                 <tr>
-                    {{-- Dùng $categories->firstItem() để tính STT chuẩn khi phân trang --}}
                     <th scope="row">#{{ $loop->iteration + ($categories->currentPage() - 1) * $categories->perPage() }}</th>
                     <td>{{ $category->name }}</td>
+                    <td class="text-center">
+                        <img src="{{ asset('storage/' . $category->image) }}" alt="{{ $category->name }}"
+                            class="img-fluid rounded border" style="max-height: 50px; object-fit: cover;">
+                    </td>
                     <td>{{ $category->description }}</td>
                     <td>
                         <a href="{{ route('admin.category.edit', $category->id) }}"

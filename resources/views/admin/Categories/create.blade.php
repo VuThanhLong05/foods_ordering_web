@@ -8,13 +8,21 @@
 <div class="card shadow-sm">
     <div class="card-body">
 
-        <form action="{{ route('admin.category.store') }}" method="POST">
+        <form action="{{ route('admin.category.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="mb-3">
                 <label class="form-label">Tên danh mục</label>
                 <input type="text" name="name" class="form-control" value="{{old('name')}}">
                 @error('name')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Ảnh danh mục:</label> 
+                <input type="file" name="image" class="form-control" value="{{old('image')}}">
+                @error('image')
                 <small class="text-danger">{{ $message }}</small>
                 @enderror
             </div>
