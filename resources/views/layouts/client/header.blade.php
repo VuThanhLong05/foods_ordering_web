@@ -31,9 +31,9 @@
                         <i class="fas fa-heart"></i>
                         <span>Yêu thích</span>
                     </a> -->
-                    <a href="#" class="nav-icon">
+                    <a href="{{route('client.cart.index')}}" class="nav-icon">
                         <i class="fas fa-shopping-cart"></i>
-                        <span class="badge">3</span>
+                        <span class="badge">{{ $cartCount }}</span>
                         <span>Giỏ hàng</span>
                     </a>
                     @auth

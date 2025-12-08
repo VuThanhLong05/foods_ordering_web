@@ -57,4 +57,14 @@ class User extends Authenticatable
         // Eloquent sẽ tìm customer có user_id = user.id
         return $this->hasOne(Customer::class);
     }
+
+    public function cart()
+    {
+        return $this->hasOne(Cart::class);
+    }
+
+    // public function customer()
+    // {
+    //     return $this->belongsTo(Customer::class);
+    // }
 }

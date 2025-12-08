@@ -18,15 +18,8 @@ class Customer extends Model
         'email',
     ];
 
-    public function user(): BelongsTo
+    public function cart()
     {
-        // Quan hệ đảo ngược: Một Customer thuộc về MỘT User.
-        // Eloquent sẽ tìm user có id = customer.user_id
-        return $this->belongsTo(User::class);
-    }
-
-    public function orders(): HasMany
-    {
-        return $this->hasMany(Order::class);
+        return $this->hasOne(Cart::class);
     }
 }

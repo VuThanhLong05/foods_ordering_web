@@ -98,25 +98,25 @@
         });
 
         // Add to cart functionality
-        document.querySelectorAll('.btn-add-cart').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
-                const productCard = this.closest('.product-card');
-                const productName = productCard.querySelector('.product-name').textContent;
+        // document.querySelectorAll('.btn-add-cart').forEach(btn => {
+        //     btn.addEventListener('click', function(e) {
+        //         e.preventDefault();
+        //         const productCard = this.closest('.product-card');
+        //         const productName = productCard.querySelector('.product-name').textContent;
 
-                // Animation
-                this.innerHTML = '<i class="fas fa-check"></i> Đã thêm';
-                this.style.background = 'var(--success)';
-                this.style.color = 'white';
-                this.style.borderColor = 'var(--success)';
+        //         // Animation
+        //         this.innerHTML = '<i class="fas fa-check"></i> Đã thêm';
+        //         this.style.background = 'var(--success)';
+        //         this.style.color = 'white';
+        //         this.style.borderColor = 'var(--success)';
 
-                setTimeout(() => {
-                    this.innerHTML = 'Thêm';
-                    this.style.background = '';
-                    this.style.color = '';
-                    this.style.borderColor = '';
-                }, 2000);
+        //         setTimeout(() => {
+        //             this.innerHTML = 'Thêm';
+        //             this.style.background = '';
+        //             this.style.color = '';
+        //             this.style.borderColor = '';
+        //         }, 2000);
 
-                console.log('Added to cart:', productName);
-            });
-        });
+        //         console.log('Added to cart:', productName);
+        //     });
+        // });
