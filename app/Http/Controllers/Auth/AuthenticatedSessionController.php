@@ -25,11 +25,18 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
-
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $user = auth()->user();
+
+        // Điều hướng theo role
+        if ($user->role === 'admin' || $user->role === 'owner') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect()->route('client.home');
     }
+
 
     /**
      * Destroy an authenticated session.

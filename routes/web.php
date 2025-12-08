@@ -1,9 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Client\ClientController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\FoodItemController;
@@ -25,7 +26,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Admin
-Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
+Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(function () {
 
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
 
@@ -80,6 +81,12 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
         Route::delete('/force-delete/{id}', [UserController::class, 'forceDelete'])->name('forceDelete');
     });
 
+    Route::prefix('profile')->name('profile.')->group(function () {
+        Route::get('/', [ProfileController::class, 'profile'])->name('profile');
+        Route::get('/edit', [ProfileController::class, 'edit'])->name('edit');
+        Route::put('/update', [ProfileController::class, 'update'])->name('update');
+    });
+
     Route::prefix('customer')->name('customer.')->group(function () {
         Route::get('/', [CustomerController::class, 'index'])->name('index');
         Route::get('/show/{id}', [CustomerController::class, 'show'])->name('show');
@@ -105,6 +112,12 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
         
 
     });
+});
+
+Route::prefix('/')->name('client.')->group(function () {
+
+    Route::get('/', [ClientController::class, 'home'])->name('home');
+    Route::get('/2', [ClientController::class, 'dashboard2'])->name('dashboard2');
 });
 
 require __DIR__ . '/auth.php';

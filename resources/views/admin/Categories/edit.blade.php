@@ -8,7 +8,7 @@
 <div class="card shadow-sm">
     <div class="card-body">
 
-        <form action="{{ route('admin.category.update', $category->id) }}" method="POST">
+        <form action="{{ route('admin.category.update', $category->id) }}" method="POST" enctype="multipart/form-data">
 
             @csrf
             @method('PUT')
@@ -18,6 +18,15 @@
                 <input type="text" name="name" class="form-control" value="{{$category->name}}">
                 @error('name')
                 <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label for="image" class="form-label">Hình ảnh danh mục</label> <br>
+                <img id="preview" src="{{ asset('storage/' . $category->image) }}" class="mt-2 rounded" width="100" style="margin-bottom: 15px;">
+                <input type="file" class="form-control" id="image" name="image">
+                @error('image')
+                <div class="text-danger">{{ $message }}</div>
                 @enderror
             </div>
 

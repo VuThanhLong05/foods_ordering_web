@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CategoryRequest;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class CategoryController extends Controller
 {
@@ -30,63 +31,70 @@ class CategoryController extends Controller
             ->with('message', 'Khôi phục danh mục thành công');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('admin.Categories.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(CategoryRequest $request)
     {
-        Category::create($request->validated());
+        $data = $request->validated();
+
+        // Upload image
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $imageName = time() . '-' . $image->getClientOriginalName();
+            $path = $image->storeAs('category_images', $imageName, 'public');
+
+            $data['image'] = $path;
+        }
+
+        Category::create($data);
+
         return redirect()
             ->route('admin.category.index')
             ->with('message', 'Thêm danh mục thành công');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $category = Category::findOrFail($id);
         return view('admin.Categories.edit', compact('category'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(CategoryRequest $request, string $id)
     {
         $category = Category::findOrFail($id);
+        $data = $request->validated();
 
-        $category->update($request->validated());
+        // Nếu có ảnh mới -> xóa ảnh cũ + upload ảnh mới
+        if ($request->hasFile('image')) {
+
+            // Xóa ảnh cũ nếu tồn tại
+            if ($category->image && Storage::disk('public')->exists($category->image)) {
+                Storage::disk('public')->delete($category->image);
+            }
+
+            // Upload ảnh mới
+            $image = $request->file('image');
+            $imageName = time() . '-' . $image->getClientOriginalName();
+            $path = $image->storeAs('category_images', $imageName, 'public');
+
+            $data['image'] = $path;
+        }
+
+        $category->update($data);
 
         return redirect()
             ->route('admin.category.index')
             ->with('message', 'Sửa danh mục thành công');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
         $category = Category::findOrFail($id);
         $category->delete();
+
         return redirect()
             ->route('admin.category.index')
             ->with('message', 'Xóa danh mục thành công');
@@ -96,10 +104,16 @@ class CategoryController extends Controller
     {
         $category = Category::withTrashed()->findOrFail($id);
 
+        // XÓA ẢNH LUÔN khi xóa vĩnh viễn
+        if ($category->image && Storage::disk('public')->exists($category->image)) {
+            Storage::disk('public')->delete($category->image);
+        }
+
+        // Xóa vĩnh viễn
         $category->forceDelete();
 
         return redirect()
             ->route('admin.category.listSoftDeletes')
-            ->with('message', 'Xóa vĩnh viễn danh mục thành công!');
+            ->with('message', 'Xóa vĩnh viễn danh mục thành công (đã xóa luôn ảnh)!');
     }
 }

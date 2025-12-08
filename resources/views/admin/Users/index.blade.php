@@ -26,8 +26,8 @@
                     <th>STT</th>
                     <th>Tên</th>
                     <th>Email</th>
-                    <th>Loại</th>
-                    <th>Số DT</th>
+                    <th>Vai trò</th>
+                    <th>Số điện thoại</th>
                     <th style="width:150px">Hành động</th>
                 </tr>
             </thead>

@@ -1,0 +1,471 @@
+/* Category Section */
+.category-section {
+    padding: 20px 0;
+    background: white;
+}
+
+.section-header {
+    margin-bottom: 50px;
+}
+
+.section-title {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--dark);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.section-title i {
+    font-size: 42px;
+    color: var(--primary);
+}
+
+.section-subtitle {
+    color: var(--text-light);
+    font-size: 16px;
+}
+.category-grid {
+    display: grid;
+    /* Màn hình lớn: chia 4 cột đều nhau */
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px; /* Giảm khoảng cách giữa các card một chút (cũ là 25px) */
+}
+
+/* 2. Giảm chiều cao của Card để nhỏ lại */
+.category-card {
+    position: relative;
+    border-radius: 15px; /* Bo góc nhỏ lại một chút cho cân đối */
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: all 0.4s ease;
+    cursor: pointer;
+    height: 200px; /* CŨ: 280px -> MỚI: 200px */
+    background: linear-gradient(135deg, #8b0000 0%, #dc143c 100%);
+}
+
+.category-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-lg);
+}
+
+.category-card:hover .category-image {
+    transform: scale(1.1) rotate(2deg);
+}
+
+.category-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.category-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.9) 0%,
+        rgba(0, 0, 0, 0.5) 50%,
+        transparent 100%
+    );
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* 3. Giảm cỡ chữ tên danh mục cho vừa với card nhỏ */
+.category-name {
+    font-size: 18px; /* CŨ: 22px -> MỚI: 18px */
+    font-weight: 700;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 5. Điều chỉnh mũi tên nhỏ lại */
+.category-arrow {
+    width: 30px; /* CŨ: 35px */
+    height: 30px; /* CŨ: 35px */
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.category-card:hover .category-arrow {
+    background: var(--primary);
+    color: white;
+    transform: translateX(5px);
+}
+
+/* Text Overlay for Special Cards */
+.category-text-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 2;
+}
+
+/* 4. Giảm cỡ chữ của các Card đặc biệt (Khuyến mãi/Món mới) */
+.category-text-overlay h3 {
+    font-size: 32px; /* CŨ: 48px -> MỚI: 32px */
+    font-weight: 900;
+    color: white;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+    position: relative;
+    padding: 0 15px;
+    margin: 0; /* Reset margin để căn giữa tốt hơn */
+}
+
+.category-text-overlay h3::before,
+.category-text-overlay h3::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: white;
+}
+
+.category-text-overlay h3::before {
+    top: -15px;
+}
+
+.category-text-overlay h3::after {
+    bottom: -15px;
+}
+
+/* Featured Products Section */
+.featured-section {
+    padding: 60px 0;
+    background: var(--light);
+}
+
+.product-slider-wrapper {
+    position: relative;
+}
+
+.product-slider {
+    overflow: hidden;
+    margin: 0 60px;
+}
+
+.product-slider-track {
+    display: flex;
+    gap: 25px;
+    transition: transform 0.5s ease;
+}
+
+.product-card {
+    min-width: 320px;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: all 0.4s ease;
+    cursor: pointer;
+}
+
+.product-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-lg);
+}
+
+.product-image-wrapper {
+    position: relative;
+    width: 100%;
+    height: 250px;
+    overflow: hidden;
+    background: white;
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.15);
+}
+
+.product-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: var(--primary);
+    color: white;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.product-content {
+    padding: 25px;
+}
+
+.product-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 56px;
+}
+
+.product-description {
+    color: var(--text-light);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 63px;
+}
+
+.product-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.product-price {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.product-price .currency {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.product-old-price {
+    font-size: 16px;
+    color: var(--text-light);
+    text-decoration: line-through;
+    margin-left: 5px;
+}
+
+.btn-add-cart {
+    background: var(--light);
+    color: var(--text);
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: 2px solid var(--border);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-add-cart:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    transform: scale(1.05);
+}
+
+/* Product Slider Controls */
+.product-slider-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: white;
+    border: 2px solid var(--border);
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    z-index: 10;
+    color: var(--text);
+    font-size: 18px;
+}
+
+.product-slider-nav:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.product-slider-nav.prev {
+    left: 0;
+}
+
+.product-slider-nav.next {
+    right: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .section-title {
+        font-size: 28px;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .category-card {
+        height: 240px;
+    }
+
+    .category-name {
+        font-size: 18px;
+    }
+
+    .category-text-overlay h3 {
+        font-size: 32px;
+    }
+
+    .product-slider {
+        margin: 0 50px;
+    }
+
+    .product-card {
+        min-width: 280px;
+    }
+
+    .product-slider-nav {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+}
+
+/* --- PAGINATION STYLING --- */
+
+/* 1. Căn giữa toàn bộ khu vực phân trang */
+.pagination-wrapper {
+    margin-top: 50px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+/* 2. Ẩn dòng text 'Showing 1 to 8...' nếu bạn thấy nó rối (Optional) */
+/* Nếu muốn giữ lại thì xóa đoạn này đi */
+.pagination-wrapper p.text-sm.text-gray-700 {
+    display: none;
+}
+.pagination-wrapper
+    .hidden.sm\:flex-1.sm\:flex.sm\:items-center.sm\:justify-between
+    > div:first-child {
+    display: none; /* Ẩn text kết quả bên trái của Tailwind */
+}
+.pagination-wrapper
+    .hidden.sm\:flex-1.sm\:flex.sm\:items-center.sm\:justify-between {
+    justify-content: center !important; /* Căn giữa các nút */
+}
+
+/* 3. Style cho thanh chứa các nút (Bootstrap structure) */
+.pagination {
+    display: flex;
+    padding-left: 0;
+    list-style: none;
+    gap: 10px; /* Khoảng cách giữa các nút */
+    align-items: center;
+    justify-content: center;
+}
+
+/* 4. Style chung cho từng nút (Page Link) */
+.page-item .page-link,
+.pagination li a,
+.pagination li span {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px; /* Độ rộng nút */
+    height: 45px; /* Chiều cao nút */
+    padding: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--dark, #333); /* Màu chữ thường */
+    background-color: #fff;
+    border: 2px solid #eee; /* Viền mờ */
+    border-radius: 12px !important; /* Bo góc giống card */
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+}
+
+/* 5. Hiệu ứng Hover (Di chuột vào) */
+.page-item .page-link:hover,
+.pagination li a:hover {
+    color: #fff;
+    background-color: var(--primary, #ff5722); /* Đổi nền sang Cam */
+    border-color: var(--primary, #ff5722);
+    transform: translateY(-3px); /* Nổi lên nhẹ */
+    box-shadow: 0 5px 15px rgba(255, 87, 34, 0.3); /* Bóng màu cam */
+    z-index: 2;
+}
+
+/* 6. Trạng thái Active (Trang hiện tại) */
+.page-item.active .page-link,
+.pagination li.active span {
+    z-index: 3;
+    color: #fff;
+    background-color: var(--primary, #ff5722); /* Nền Cam */
+    border-color: var(--primary, #ff5722);
+    box-shadow: 0 5px 15px rgba(255, 87, 34, 0.4);
+}
+
+/* 7. Trạng thái Disabled (Nút mũi tên khi không bấm được) */
+.page-item.disabled .page-link,
+.pagination li.disabled span {
+    color: #ccc;
+    background-color: #f9f9f9;
+    border-color: #eee;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+/* 8. Sửa icon mũi tên (nếu dùng font awesome hoặc ký tự) */
+.page-link i,
+.page-link svg {
+    width: 14px; /* Chỉnh lại kích thước icon mũi tên nếu quá to */
+    height: 14px;
+}
+
+.small {
+    display: none;
+}
