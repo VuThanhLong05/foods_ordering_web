@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\FoodItemController;
 use App\Http\Controllers\Admin\PromotionController;
+use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Admin\OrderController;
 
 // Route::get('/', function () {
@@ -117,7 +118,14 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
 Route::prefix('/')->name('client.')->group(function () {
 
     Route::get('/', [ClientController::class, 'home'])->name('home');
-    Route::get('/2', [ClientController::class, 'dashboard2'])->name('dashboard2');
+
+    Route::prefix('cart')->name('cart.')->group(function () {
+        Route::get('/', [CartController::class, 'index'])->name('index');
+        Route::post('/add', [CartController::class, 'add'])->name('add');
+        Route::put('/item/{id}', [CartController::class, 'update'])->name('update');
+        Route::delete('/item/{id}', [CartController::class, 'delete'])->name('delete');
+        Route::delete('/clear', [CartController::class, 'clear'])->name('clear');
+    });
 });
 
 require __DIR__ . '/auth.php';

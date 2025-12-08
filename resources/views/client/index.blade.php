@@ -5,6 +5,10 @@
 <link rel="stylesheet" href="{{ asset('assets/css/client/home.css') }}">
 
 @section('content')
+
+<!-- Hero Slider -->
+@include('layouts.client.slider')
+
 <!-- Categories Section -->
 <section class="category-section">
     <div class="container">
@@ -74,9 +78,12 @@
                                     <span class="product-price">{{ number_format($product->price, 0, ',', '.') }}<span class="currency">đ</span></span>
                                 </div>
 
-                                <button class="btn-add-cart" data-product-id="{{ $product->id }}">
-                                    Thêm
-                                </button>
+                                <form action="{{ route('client.cart.add') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="food_item_id" value="{{ $product->id }}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="btn-add-cart">Thêm</button>
+                                </form>
                             </div>
                         </div>
                     </div>

@@ -32,9 +32,6 @@
 
     <!-- Main Content -->
     <main class="main-content">
-        <!-- Hero Slider -->
-        @include('layouts.client.slider')
-
         @yield('content')
     </main>
 
