@@ -52,17 +52,17 @@
 
                                 <td class="text-center">
                                     @if ($foodItem->status)
-                                        <span class="badge bg-success" style="height: 1.3rem;">Đang hoạt động</span>
+                                        <span class="badge bg-success" ><p class=" mt-1 mb-1 " style="margin:0 19px 0 19px">Đang hoạt động</p></span>
                                     @else
-                                       <span class="badge bg-danger" style="height: 1.3rem;">Ngừng hoạt động</span>
+                                       <span class="badge bg-danger" ><p class=" mt-1 mb-1 " style="margin:0 14px 0 14px" >Ngừng hoạt động</p></span>
                                     @endif
                                 </td>
 
-                                <td>{{ $foodItem->created_at?->format('d/m/Y H:i') ?? 'Chưa xác định' }}</td>
+                                <td>{{ $foodItem->created_at?->format('d/m/Y H:i') ?? 'Chưa  h' }}</td>
                                 
                                 <td class="text-center"> 
                                     <div class="d-flex justify-content-center align-items-center gap-2">
-                                        <a title="Chi tiết" href="{{ route('admin.food_items.show', $foodItem->slug) }}" class="btn btn-primary "><i
+                                        <a title="Chi tiết" href="{{ route('admin.food_items.show', $foodItem->id) }}" class="btn btn-primary "><i
                                                 class="bi bi-eye"></i>
                                         </a>
                                         <a title="Chỉnh sửa" href="{{ route('admin.food_items.edit', $foodItem->id) }}" class="btn btn-warning ">

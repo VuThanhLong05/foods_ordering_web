@@ -50,9 +50,9 @@ class FoodItemController extends Controller
     }
 
 
-    public function show(string $slug)
+    public function show(string $id)
     {
-       $foodItem = FoodItem::with('category') ->where('slug',$slug)->firstOrFail();
+       $foodItem = FoodItem::with('category') ->where('id',$id)->firstOrFail();
         return view('admin.food_items.show',compact('foodItem'));
 
     }

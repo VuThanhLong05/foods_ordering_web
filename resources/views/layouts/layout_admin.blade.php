@@ -52,6 +52,7 @@
 
     {{-- Custom JS --}}
     <script src="{{ asset('assets/js/admin/layout.js') }}"></script>
+    @stack('scripts') 
 </body>
 
 </html>
