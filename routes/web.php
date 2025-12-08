@@ -110,7 +110,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
             Route::post('/createItems/{id}', [OrderController::class, 'createItems'])->name('createItems');
             Route::get('/food-items-by-category/{id}', [OrderController::class, 'getFoodItemsByCategory'])->name('getFoodItemsByCategory');
          });
-        
+
 
     });
 });
