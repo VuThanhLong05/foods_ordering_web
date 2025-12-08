@@ -6,7 +6,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Chi tiết Món ăn: {{ $foodItem->name }}</h2>
         <div>
-            <a href="{{ route('admin.food_items.edit', $foodItem->slug) }}" class="btn btn-warning">Sửa</a>
+            <a href="{{ route('admin.food_items.edit', $foodItem->id) }}" class="btn btn-warning">Sửa</a>
             <a href="{{ route('admin.food_items.index') }}" class="btn btn-secondary">Quay lại danh sách</a>
         </div>
     </div>

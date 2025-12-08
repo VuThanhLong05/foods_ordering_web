@@ -1,3 +1,15 @@
+/* Ẩn mũi tên trong Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Ẩn mũi tên trong Firefox */
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
 .admin-wrapper {
     min-height: 100vh;
 }

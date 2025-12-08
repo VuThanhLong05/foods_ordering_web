@@ -27,7 +27,7 @@ return new class extends Migration
             $table->string('status', 30)->default('pending');
 
             $table->timestamp('paid_at')->nullable(); 
-
+            $table->softDeletes();
             $table->timestamps();
             $table->foreign('order_id')->references('id')->on('orders')->onDelete('cascade');
 

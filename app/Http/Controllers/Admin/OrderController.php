@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\Order;
+use App\Models\Category;
+use App\Models\Customer;
+use App\Models\FoodItem;
+use App\Models\OrderItem;
+use App\Models\Promotion;
+use Illuminate\Http\Request;
+use App\Http\Requests\OrderRequest;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\OrderItemRequest;
+use Illuminate\Support\Facades\Storage;
+
+class OrderController extends Controller
+{
+    public function index()
+    {
+        //
+        $orderItems = Order::with('customer')->orderBy('created_at', 'desc')->where('deleted_at', null)->paginate(10);
+        return view('admin.Orders.index', compact('orderItems'));
+    }
+
+
+
+    public function show(string $id)
+    {
+        $order = Order::with(['promotion', 'customer', 'orderItem'])->findOrFail($id);
+        $orderItems = $order->orderItem;
+        return view('admin.Orders.show', compact('order', 'orderItems'));
+    }
+
+
+    public function edit(string $id)
+    {
+        $order = Order::with(['promotion', 'customer', 'orderItem'])->findOrFail($id);
+        $foodItems = FoodItem::all();
+        $categories = Category::all();
+        $orderItems = $order->orderItem;
+        return view('admin.Orders.edit', compact('order', 'orderItems', 'foodItems','categories'));
+    }
+
+
+    public function update(OrderRequest $request, string $id)
+    {
+        $order = Order::findOrFail($id);
+        $order->update($request->validated());
+        return redirect()->back()->with('message', 'Đơn hàng đã được cập nhật thành công.');
+
+    }
+
+
+
+    public function updateItems(OrderItemRequest $request, string $id)
+    {
+       
+        // Lấy OrderItem và tải trước Order để dùng trong Model Hook (tối ưu hiệu suất)
+        $orderItem = OrderItem::with('order','foodItem')->findOrFail($id);
+        $newQuantity = $request->input('quantity');
+        $foodItem_id = $request->input('food_item_id');
+        $itemName = $orderItem->name;
+        
+        if ($newQuantity <= 0) {
+            $orderItem->delete(); // Kích hoạt OrderItem::deleted
+            $message = "Đã xóa món '{$itemName}' khỏi đơn hàng.";
+        } else {
+            $orderItem->update([
+                'quantity' => $newQuantity,
+                'food_item_id' => $foodItem_id,
+            ]);
+
+            if ($newQuantity > $orderItem->getOriginal('quantity')) {
+                $message = "Đã tăng số lượng món '{$itemName}' lên {$newQuantity}.";
+            } else {
+                $message = "Đã cập nhật số lượng món '{$itemName}' thành {$newQuantity}.";
+            }
+        }
+        return redirect()->back()->with('message', $message);
+    }
+
+
+    public function createItems(OrderItemRequest $request, string $id)
+    {
+        $order = Order::findOrFail($id);
+        $foodItem = FoodItem::findOrFail($request->input('food_item_id'));
+        $quantity = (int) $request->input('food-item-quantity');
+        $price = $foodItem->price;
+        $total = $price * $quantity;
+        OrderItem::create([
+            'order_id' => $id,
+            'food_item_id' => $foodItem->id,
+            'name' => $foodItem->name,
+            'price' => $price,
+            'quantity' => $quantity,
+            'total' => $total
+        ]);
+
+
+
+        return redirect()->back()->with('message', "Đã thêm món '{$foodItem->name}' thành công.");
+    }
+
+    public function getFoodItemsByCategory($category_id){
+        $foodItems = FoodItem::where('category_id',$category_id)->where('status',1)->get(['id','name','price']);
+       
+        return response()->json($foodItems);
+    }
+
+}

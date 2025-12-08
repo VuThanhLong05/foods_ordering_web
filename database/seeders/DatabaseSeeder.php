@@ -2,27 +2,36 @@
 
 namespace Database\Seeders;
 
-use App\Models\Promotion;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Order;
+use App\Models\Category;
+use App\Models\Customer;
+use App\Models\FoodItem;
+use App\Models\OrderItem;
+use App\Models\Promotion;
+use App\Models\Payment;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+
 
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        // User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
-
-        Promotion::factory()->count(20)->create();
+        Schema::disableForeignKeyConstraints();
+        
+       
+        $this->call([
+            PromotionSeeder::class,
+            OrderItemSeeder::class, 
+            PaymentSeeder::class,
+            CustomerSeeder::class, 
+            FoodItemSeeder::class,
+            CategorySeeder::class,
+             OrderSeeder::class,
+        ]);
     }
 }
