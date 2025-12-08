@@ -88,15 +88,17 @@
                 <p class="text-center mt-3">Giỏ hàng của bạn đang trống.</p>
                 @endforelse
 
-                @empty($items)
-                <div class="cart-item-links">
+                @if($items->isNotEmpty())
+                <div class="cart-item-links mt-3">
                     <form action="{{ route('client.cart.clear') }}" method="POST">
                         @csrf
                         @method('DELETE')
-                        <button class="btn" style="background-color: #ff6b35; color: white;">Xóa toàn bộ giỏ hàng</button>
+                        <button class="btn" style="background-color:#ff6b35;color:white">
+                            Xóa toàn bộ giỏ hàng
+                        </button>
                     </form>
                 </div>
-                @endempty
+                @endif
 
             </div>
 
@@ -104,13 +106,13 @@
 
                 <h2 class="cart-count">{{ $items->count() }} MÓN</h2>
 
-                <div class="promo-section">
+                <!-- <div class="promo-section">
                     <label class="promo-label">Bạn có Mã giảm giá?</label>
                     <div class="promo-input-wrapper">
                         <input type="text" id="promoCode" class="promo-input" placeholder="Mã giảm giá *">
                         <button class="promo-btn" id="applyPromo">Áp dụng</button>
                     </div>
-                </div>
+                </div> -->
 
                 @php
                 $subtotal = $items->sum(fn($i) => $i->price * $i->quantity);
@@ -144,10 +146,10 @@
 </div>
 @endsection
 
-<script>
+<!-- <script>
     // Cấu hình API
     const updateUrl = "{{ route('client.cart.update', ':id') }}";
     const deleteUrl = "{{ route('client.cart.delete', ':id') }}";
-</script>
+</script> -->
 
 <script src="{{ asset('assets/js/client/cart/cart.js') }}"></script>
