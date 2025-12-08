@@ -19,13 +19,16 @@ return new class extends Migration
             $table->unsignedBigInteger('quantity');
             $table->decimal('price', 12, 2);
             $table->decimal('total', 12, 2);
+           
             $table->timestamps();
-            $table->foreign('order_id')->references('id')->on('orders');
+            $table->foreign('order_id')->references('id')->on('orders')->onDelete('cascade');
+            $table->foreign('food_item_id')->references('id')->on('food_items')->onDelete('cascade');
+
         });
     }
 
 
-    public function down(): void
+    public function down( ): void
     {
         Schema::dropIfExists('order_items');
     }

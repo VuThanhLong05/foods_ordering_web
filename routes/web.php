@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\FoodItemController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Client\CartController;
+use App\Http\Controllers\Admin\OrderController;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -48,8 +49,8 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         Route::delete('destroy/{id}', [FoodItemController::class, 'destroy'])->name('destroy');
         Route::get('/create', [FoodItemController::class, 'create'])->name('create');
         Route::get('/edit/{id}', [FoodItemController::class, 'edit'])->name('edit');
-        Route::put('/{id}', [FoodItemController::class, 'update'])->name('update');
-        Route::get('/show/{slug}', [FoodItemController::class, 'show'])->name('show');
+        Route::put('/update/{id}', [FoodItemController::class, 'update'])->name('update');
+        Route::get('/show/{id}', [FoodItemController::class, 'show'])->name('show');
         Route::get('/deleted-food-items/', [FoodItemController::class, 'deleted'])->name('deleted');
         Route::delete('/force-delete/{id}', [FoodItemController::class, 'forceDelete'])->name('forceDelete');
         Route::patch('/restore/{id}', [FoodItemController::class, 'restore'])->name('restore');
@@ -90,6 +91,27 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::prefix('customer')->name('customer.')->group(function () {
         Route::get('/', [CustomerController::class, 'index'])->name('index');
         Route::get('/show/{id}', [CustomerController::class, 'show'])->name('show');
+    });
+       Route::prefix('order')->name('order.')->group(function () {
+        Route::get('/', [OrderController::class, 'index'])->name('index');
+        Route::post('store/', [OrderController::class, 'store'])->name('store');
+        Route::get('/edit/{id}', [OrderController::class, 'edit'])->name('edit');
+        Route::put('/update/{id}', [OrderController::class, 'update'])->name('update');
+        Route::get('/show/{id}', [OrderController::class, 'show'])->name('show');
+
+
+        // Route::get('/deleted-order/', [OrderController::class, 'deleted'])->name('deleted');
+        // Route::delete('/force-delete/{id}', [OrderController::class, 'forceDelete'])->name('forceDelete');
+
+        //Order Items
+         Route::prefix('order-items')->name('orderItems.')->group(function () {
+            Route::put('/update-Items/{id}', [OrderController::class, 'updateItems'])->name('updateItems');
+            Route::delete('/delete-Items/{id}', [OrderController::class, 'deleteItems'])->name('deleteItems');
+            Route::post('/createItems/{id}', [OrderController::class, 'createItems'])->name('createItems');
+            Route::get('/food-items-by-category/{id}', [OrderController::class, 'getFoodItemsByCategory'])->name('getFoodItemsByCategory');
+         });
+        
+
     });
 });
 
