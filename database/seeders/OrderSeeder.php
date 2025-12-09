@@ -2,34 +2,53 @@
 
 namespace Database\Seeders;
 
-use App\Models\Order;
-use App\Models\Customer;
-use App\Models\FoodItem;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\Customer; // Import Customer
+use App\Models\FoodItem; // Import FoodItem
 
 class OrderSeeder extends Seeder
 {
     /**
-     * Chạy seed cho database.
+     * Chạy các hạt giống cơ sở dữ liệu.
      */
     public function run(): void
     {
-        // Kiểm tra xem đã có dữ liệu Customer và FoodItem chưa
+        // 1. Kiểm tra dữ liệu đầu vào (Như logic bạn yêu cầu)
         if (Customer::count() == 0 || FoodItem::count() == 0) {
-             // Cần đảm bảo các seeder của Customer và FoodItem đã chạy trước đó
              $this->command->warn('Vui lòng chạy CustomerSeeder và FoodItemSeeder trước OrderSeeder.');
              return; 
         }
 
-        // Tạo 100 đơn hàng mẫu
+        // Tối ưu: Lấy tất cả Food Items một lần để sử dụng trong vòng lặp thay vì query trong loop
+        $allFoodItems = FoodItem::all();
+
+        // 2. Tạo 100 Orders
         Order::factory()
             ->count(100)
+            // Fix lỗi SQLSTATE[22007] cũ: Đảm bảo status là số nguyên (0 hoặc 1)
+            ->has(Payment::factory()->state(function (array $attributes) {
+                return [
+                    'status' => (rand(1, 10) > 1) ? 1 : 0, 
+                ];
+            }), 'payment') 
             ->create()
-            ->each(function (Order $order) {
-                // Tạo ngẫu nhiên 1 đến 5 Order Items cho mỗi Order
+            // 3. SỬA LỖI: Gộp tất cả logic vào MỘT hàm each duy nhất
+            ->each(function (Order $order) use ($allFoodItems) {
+                
+                // A. Logic cập nhật Payment
+                if ($order->payment) {
+                    $order->payment->update(['amount' => $order->total]);
+                }
+                
+                // B. Logic tạo Order Items
                 $itemCount = rand(1, 5); 
-                $foodItems = FoodItem::inRandomOrder()->take($itemCount)->get();
+                
+                // Lấy ngẫu nhiên từ collection đã load sẵn (nhanh hơn query DB nhiều lần)
+                // Nếu muốn query trực tiếp như bạn viết, dùng: FoodItem::inRandomOrder()->take($itemCount)->get();
+                $foodItems = $allFoodItems->random(min($itemCount, $allFoodItems->count()));
                 
                 $items = [];
                 foreach ($foodItems as $foodItem) {
@@ -40,19 +59,19 @@ class OrderSeeder extends Seeder
                     $items[] = [
                         'order_id' => $order->id,
                         'food_item_id' => $foodItem->id,
-                        'name' => $foodItem->name, // Snapshot tên món ăn
+                        'name' => $foodItem->name,
                         'quantity' => $quantity,
-                        'price' => $price, // Snapshot giá
+                        'price' => $price,
                         'total' => $total,
                         'created_at' => $order->created_at,
                         'updated_at' => $order->updated_at,
                     ];
                 }
 
-                // Lưu tất cả Order Items vào database
+                // Insert bulk để tối ưu tốc độ
                 DB::table('order_items')->insert($items);
             });
             
-        $this->command->info('Đã tạo thành công 100 đơn hàng mẫu cùng với Order Items.');
+        $this->command->info('Đã tạo 100 Orders (kèm Payments và Order Items) thành công!');
     }
 }

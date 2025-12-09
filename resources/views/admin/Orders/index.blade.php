@@ -38,17 +38,23 @@
                             <td class="text-center">{{ $orderItem->customer->name }}</td>
                             <td class="text-center" >{{ number_format($orderItem->total, 0, ',', '.') }} VND</td>
                             <td class="text-center " >
-                                @switch ($orderItem->payment_method)
+                            @if ($orderItem->payment)
+                                @switch ($orderItem->payment->method)
                                     @case('cash')
-                                        <span >Tiền mặt</span>
+                                        <span class="text-success " ><p class=" mt-1 mb-1">Tiền mặt</p></span>
                                         @break
                                     @case('momo')
-                                        <span >Momo</span>
+                                        <img src="https://kiwaco.vn/Uploads/thanh-toan-tien-nuoc-qua-kenh-thanh-toan-momo.png" style="width:80px;color:transparent" alt="MoMo">
                                         @break
                                     @case('vnpay')
-                                        <span >VNPAY</span>
+                                        <img alt="Cổng thanh toán VNPAY" 
+                                            sizes="100vw" 
+                                            srcset="https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 640w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 750w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 828w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 1080w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 1200w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 1920w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 2048w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 3840w" src="https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png" decoding="async" data-nimg="fill" class="brand-item_logo" loading="lazy" style="width:100px;color:transparent">
                                         @break
                                 @endswitch
+                            @else
+                                <span class="badge bg-danger" ><p class=" mt-1 mb-1 " style="margin:0 14px 0 14px" >Chưa thanh toán</p></span>
+                            @endif
                             </td>
                             <td class="text-center " style="height: 50px;">
                                 @switch ($orderItem->status)

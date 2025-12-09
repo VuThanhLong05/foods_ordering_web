@@ -30,7 +30,7 @@ class OrderRequest extends FormRequest
             'total' => ['required', 'numeric', 'min:0'], 
             'discount' => ['required', 'numeric', 'min:0'],
 
-            'payment_method' => ['required', Rule::in(['cash', 'online'])],
+            // 'payment_method' => ['required', Rule::in(['cash', 'momo','vnpay'])],
             'status' => ['required', Rule::in(['pending', 'confirmed', 'finished', 'canceled'])],
 
             'note' => ['nullable', 'string', 'max:1000'],
@@ -58,7 +58,7 @@ class OrderRequest extends FormRequest
             'discount.min' => 'Giảm giá không được nhỏ hơn 0.',
 
             'payment_method.required' => 'Vui lòng chọn phương thức thanh toán.',
-            'payment_method.in' => 'Phương thức thanh toán không hợp lệ (chỉ chấp nhận Tiền mặt hoặc Online).',
+            'payment_method.in' => 'Phương thức thanh toán không hợp lệ.',
 
             'status.required' => 'Vui lòng chọn trạng thái đơn hàng.',
             'status.in' => 'Trạng thái đơn hàng không hợp lệ.',

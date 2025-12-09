@@ -46,10 +46,8 @@ class OrderFactory extends Factory
             'discount' => $discount,
             'total' => $total,
             
-            'payment_method' => $this->faker->randomElement(['cash', 'momo','vnpay']),
             'status' => $status,
             'note' => $this->faker->optional(0.3)->sentence,
-            'payment_status'=>$this->faker->boolean(50),
             'pickup_time' => $pickupTime,
             'placed_at' => $placedAt,
             'created_at' => $placedAt,

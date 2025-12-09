@@ -92,13 +92,14 @@
                         <div class="mb-3">
                             <label class="form-label">Phương thức thanh toán</label>
                             @php
-                                $currentPaymentMethod = old('payment_method', $order->payment_method);
+                                $currentPaymentMethod = old('payment_method', $order->payment->method);
                             @endphp
                             <select name="payment_method" class="form-control" required>
+                                
                                 <option value="cash" {{ $currentPaymentMethod == 'cash' ? 'selected' : '' }}>Tiền mặt (Cash)
                                 </option>
-                                <option value="online" {{ $currentPaymentMethod == 'online' ? 'selected' : '' }}>Thanh toán
-                                    Online</option>
+                                <option value="momo" {{ $currentPaymentMethod == 'momo' ? 'selected' : '' }}>Momo</option>
+                                <option value="vnpay" {{ $currentPaymentMethod == 'vnpay' ? 'selected' : '' }}>Vnpay</option>
                             </select>
                             @error('payment_method')
                                 <small class="text-danger">{{ $message }}</small>
@@ -186,7 +187,7 @@
 
                                                     {{-- Input Số lượng (dùng class 'item-quantity') --}}
                                                     <input class="form-control text-center item-quantity rounded-4" type="number"
-                                                        name="quantity" min="0" data-original-quantity="{{ $orderItem->quantity }}"
+                                                        name="food-item-quantity" min="0" data-original-quantity="{{ $orderItem->quantity }}"
                                                         value="{{ $orderItem->quantity }}" style="max-width:50px;">
 
                                                     <input type="hidden" value="{{ $orderItem->food_item_id}}" name="food_item_id" />
@@ -271,7 +272,7 @@
                                 @enderror
                             </div>
                             <input type="number" name="food-item-quantity" id="food-item-quantity" class="form-control" disabled
-                                min="1" required>
+                                min="0" required>
 
                         </div>
 
