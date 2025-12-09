@@ -1,16 +1,19 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AdminController;
-use App\Http\Controllers\Admin\ProfileController;
-use App\Http\Controllers\Client\ClientController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\FoodItemController;
-use App\Http\Controllers\Admin\PromotionController;
-use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\PromotionController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Client\CartController;
+use App\Http\Controllers\Client\CheckoutController;
+use App\Http\Controllers\Client\ClientController;
+use App\Http\Controllers\Client\PaymentController;
+use Illuminate\Support\Facades\Route;
+
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -92,7 +95,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         Route::get('/', [CustomerController::class, 'index'])->name('index');
         Route::get('/show/{id}', [CustomerController::class, 'show'])->name('show');
     });
-       Route::prefix('order')->name('order.')->group(function () {
+    Route::prefix('order')->name('order.')->group(function () {
         Route::get('/', [OrderController::class, 'index'])->name('index');
         Route::post('store/', [OrderController::class, 'store'])->name('store');
         Route::get('/edit/{id}', [OrderController::class, 'edit'])->name('edit');
@@ -104,14 +107,12 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         // Route::delete('/force-delete/{id}', [OrderController::class, 'forceDelete'])->name('forceDelete');
 
         //Order Items
-         Route::prefix('order-items')->name('orderItems.')->group(function () {
+        Route::prefix('order-items')->name('orderItems.')->group(function () {
             Route::put('/update-Items/{id}', [OrderController::class, 'updateItems'])->name('updateItems');
             Route::delete('/delete-Items/{id}', [OrderController::class, 'deleteItems'])->name('deleteItems');
             Route::post('/createItems/{id}', [OrderController::class, 'createItems'])->name('createItems');
             Route::get('/food-items-by-category/{id}', [OrderController::class, 'getFoodItemsByCategory'])->name('getFoodItemsByCategory');
-         });
-
-
+        });
     });
 });
 
@@ -126,6 +127,17 @@ Route::prefix('/')->name('client.')->group(function () {
         Route::delete('/item/{id}', [CartController::class, 'delete'])->name('delete');
         Route::delete('/clear', [CartController::class, 'clear'])->name('clear');
     });
+
+    Route::prefix('checkout')->name('checkout.')->group(function () {
+        Route::get('/', [CheckoutController::class, 'index'])->name('index');
+        Route::post('/store', [CheckoutController::class, 'store'])->name('store');
+    });
+
+    Route::get('/payment/vnpay/{order}', [PaymentController::class, 'vnpay'])
+        ->name('payment.vnpay');
+
+    Route::get('/payment/vnpay/return', [PaymentController::class, 'vnpayReturn'])
+        ->name('payment.vnpay.return');
 });
 
 require __DIR__ . '/auth.php';

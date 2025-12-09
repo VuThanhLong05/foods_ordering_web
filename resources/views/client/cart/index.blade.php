@@ -8,7 +8,6 @@
 <div class="cart-page">
     <div class="container">
 
-        <!-- Cart Header -->
         <div class="cart-header">
             <div class="cart-icon">
                 <i class="fas fa-shopping-cart"></i>
@@ -16,10 +15,8 @@
             <h1 class="cart-title">Giỏ hàng của tôi</h1>
         </div>
 
-        <!-- Cart Container -->
         <div class="cart-container">
 
-            <!-- Cart Items -->
             <div class="cart-items">
                 @forelse ($items as $item)
                 <div class="cart-item"
@@ -54,7 +51,6 @@
 
                             <div class="quantity-control">
 
-                                {{-- NÚT TRỪ --}}
                                 <form action="{{ route('client.cart.update', $item->id) }}" method="POST" style="display: inline;">
                                     @csrf
                                     @method('PUT')
@@ -66,7 +62,6 @@
 
                                 <span class="quantity-value">{{ $item->quantity }}</span>
 
-                                {{-- NÚT CỘNG --}}
                                 <form action="{{ route('client.cart.update', $item->id) }}" method="POST" style="display: inline;">
                                     @csrf
                                     @method('PUT')
@@ -134,11 +129,9 @@
                         </span>
                     </div>
                 </div>
-
-                <!-- Checkout Button -->
-                <button class="checkout-btn" id="checkoutBtn">
+                <a href="{{ route('client.checkout.index') }}" class="checkout-btn btn" id="checkoutBtn" style="border-radius: 18px; color: white;">
                     Thanh toán {{ number_format($subtotal, 0, ',', '.') }}đ
-                </button>
+                </a>
             </div>
 
         </div>

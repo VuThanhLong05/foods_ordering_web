@@ -3,7 +3,9 @@
     <div class="header-top">
         <div class="container">
             <div>
-                <i class="fas fa-map-marker-alt"></i> Giao hàng đến: <strong>Hà Nội, Việt Nam</strong>
+                <a href="https://maps.app.goo.gl/tQ4Wf7US6p7GpfPG6">
+                    <i class="fas fa-map-marker-alt"></i> Địa chỉ quán: <strong>161 Xuân La, Hà Nội, Việt Nam</strong>
+                </a>
             </div>
             <div>
                 <a href="tel:1900xxxx"><i class="fas fa-phone"></i> 0862323128</a>
