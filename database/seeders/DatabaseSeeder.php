@@ -26,12 +26,13 @@ class DatabaseSeeder extends Seeder
        
         $this->call([
             PromotionSeeder::class,
-            OrderItemSeeder::class, 
-            PaymentSeeder::class,
-            CustomerSeeder::class, 
+            // PaymentSeeder::class,
             FoodItemSeeder::class,
+            CustomerSeeder::class, 
+            OrderItemSeeder::class, 
+            
             CategorySeeder::class,
-             OrderSeeder::class,
+            OrderSeeder::class,
         ]);
         // User::factory(10)->create();
 

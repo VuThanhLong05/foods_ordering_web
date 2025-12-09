@@ -81,6 +81,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     foodItemSelect.disabled = false;
                     foodItemQuantity.disabled = false;
                 } else {
+                    foodItemQuantity.disabled = true;
                     foodItemSelect.innerHTML =
                         '<option value="">-- Không có món nào hoạt động trong danh mục này --</option>';
                 }

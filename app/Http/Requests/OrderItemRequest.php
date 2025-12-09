@@ -33,7 +33,7 @@ class OrderItemRequest extends FormRequest
             'food-item-quantity' => [
                 'required', 
                 'integer', 
-                'min:1' // Đảm bảo số lượng phải lớn hơn hoặc bằng 1
+                'min:0' // Đảm bảo số lượng phải lớn hơn hoặc bằng 1
             ],
             
             // Nếu bạn có trường tùy chỉnh khác, hãy thêm vào đây.

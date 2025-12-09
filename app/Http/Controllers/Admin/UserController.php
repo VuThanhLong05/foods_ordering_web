@@ -33,13 +33,15 @@ class UserController extends Controller
     }
 
     public function create()
-    {
+    {  
+        
         return view('admin.Users.create');
     }
 
     public function store(UserRequest $request)
     {
         $data = $request->validated();
+        $this->authorize('create');
         $data['password'] = Hash::make($data['password']);
         User::create($data);
         return redirect()

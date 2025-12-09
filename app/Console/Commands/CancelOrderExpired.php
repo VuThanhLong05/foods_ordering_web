@@ -28,7 +28,7 @@ class CancelOrderExpired extends Command
     {
         //
         $this->info('Starting checking and cancel expired order without pay after 15 minutes');
-        $thresholdDate = Carbon::now()->subMinutes(15);
+        $thresholdDate = Carbon::now()->subMinutes(10);
         $cancelOrder = Order::where('status','pending')
                             ->where('payment_method','VNPAY')
                             ->orWhere('payment_method','momo')
