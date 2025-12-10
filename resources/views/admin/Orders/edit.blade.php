@@ -89,21 +89,37 @@
                         </div>
 
                         {{-- Phương thức thanh toán (ENUM) --}}
-                        <div class="mb-3">
-                            <label class="form-label">Phương thức thanh toán</label>
-                            @php
-                                $currentPaymentMethod = old('payment_method', $order->payment->method);
-                            @endphp
-                            <select name="payment_method" class="form-control" required>
-                                
-                                <option value="cash" {{ $currentPaymentMethod == 'cash' ? 'selected' : '' }}>Tiền mặt (Cash)
-                                </option>
-                                <option value="momo" {{ $currentPaymentMethod == 'momo' ? 'selected' : '' }}>Momo</option>
-                                <option value="vnpay" {{ $currentPaymentMethod == 'vnpay' ? 'selected' : '' }}>Vnpay</option>
-                            </select>
-                            @error('payment_method')
-                                <small class="text-danger">{{ $message }}</small>
-                            @enderror
+                        <div class="mb-3 row">
+                            <div class="col-6">
+                                <label class="form-label">Phương thức thanh toán</label>
+                                @php
+                                    $currentPaymentMethod = old('payment_method', $order->payment->method);
+                                @endphp
+                                <select name="payment_method" class="form-control" required>
+                                    
+                                    <option value="cash" {{ $currentPaymentMethod == true ? 'selected' : '' }}>Tiền mặt (Cash)
+                                    </option>
+                                    <option value="momo" {{ $currentPaymentMethod == 'momo' ? 'selected' : '' }}>Momo</option>
+                                    <option value="vnpay" {{ $currentPaymentMethod == 'vnpay' ? 'selected' : '' }}>Vnpay</option>
+                                </select>
+                                @error('payment_method')
+                                    <small class="text-danger">{{ $message }}</small>
+                                @enderror
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Trạng thái thanh toán</label>
+                                @php
+                                    $currentPaymentStatus = old('payment_status', $order->payment->status);
+                                @endphp
+                                <select name="payment_status" class="form-control" required>
+                                    <option value="1" {{ $currentPaymentStatus == true ? 'selected' : '' }}>Đã thanh toán
+                                    </option>
+                                    <option value="0" {{ $currentPaymentStatus == false ? 'selected' : '' }}>Chưa thanh toán</option>
+                                </select>
+                                @error('payment_status')
+                                    <small class="text-danger">{{ $message }}</small>
+                                @enderror
+                            </div>
                         </div>
 
                         {{-- Tiền tệ --}}

@@ -1,0 +1,170 @@
+body {
+    background-color: #f0f0f0; /* Nền xám nhạt */
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+}
+
+.receipt {
+    width: 300px; /* Chiều rộng giả lập hóa đơn in nhiệt */
+    background-color: #ffffff;
+    padding: 20px 15px;
+    border: 1px solid #ccc;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    font-family: monospace; /* Font giả lập máy in nhiệt */
+    font-size: 14px;
+    line-height: 1.4;
+    color: #333;
+}
+
+/* --- Header --- */
+.header {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.logo-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.jollibee-icon {
+    /* Mô phỏng hình dạng mũ đầu bếp đơn giản */
+    width: 30px;
+    height: 15px;
+    border: 3px solid black;
+    border-radius: 50% 50% 0 0;
+    border-bottom: none;
+    position: relative;
+    top: 5px;
+}
+
+.header h1 {
+    font-size: 20px;
+    margin: 0;
+    font-weight: 900;
+}
+
+.header h2 {
+    font-size: 14px;
+    margin: 5px 0 10px 0;
+}
+
+.header p {
+    margin: 0;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* --- Phân cách --- */
+.divider {
+    text-align: center;
+    margin: 10px 0;
+    overflow: hidden; /* Quan trọng để ************ không bị xuống dòng */
+    white-space: nowrap;
+}
+
+.divider-thin {
+    text-align: center;
+    margin: 5px 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+/* --- Chi tiết Giao dịch & Món ăn --- */
+.transaction-details p, .item-list p {
+    margin: 2px 0;
+}
+
+.section-title {
+    font-weight: bold;
+    margin-bottom: 5px !important;
+}
+
+.item {
+    display: flex;
+    justify-content: space-between;
+    margin: 2px 0;
+}
+
+.item-name {
+    flex-grow: 1;
+    text-align: left;
+}
+
+.item-price {
+    text-align: right;
+    font-weight: bold;
+}
+
+/* --- Tổng kết --- */
+.summary {
+    margin: 10px 0;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 2px 0;
+}
+
+.summary-row.total-row {
+    margin-top: 5px;
+}
+
+.total-price {
+    font-size: 18px;
+    font-weight: bold;
+    border-top: 1px solid #333; /* Đường kẻ trên tổng số */
+    padding-top: 3px;
+    display: inline-block; /* Quan trọng để đường kẻ chỉ nằm dưới số tiền */
+}
+
+/* --- Chi tiết Thanh toán --- */
+.payment-details {
+    margin: 10px 0;
+}
+
+.payment-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 2px 0;
+}
+
+.p-label {
+    text-align: left;
+}
+
+.p-value {
+    text-align: right;
+}
+
+.reference {
+    font-size: 12px;
+}
+
+.status-row {
+    margin-top: 5px;
+}
+
+.status-approved {
+    font-weight: bold;
+}
+
+/* --- Footer --- */
+.footer {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.center-text {
+    text-align: center;
+    margin: 5px 0;
+}
+
+.link-text {
+    font-weight: bold;
+}

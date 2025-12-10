@@ -105,7 +105,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
 
         //Order Items
          Route::prefix('order-items')->name('orderItems.')->group(function () {
-            Route::put('/update-items/{id}', [OrderController::class, 'updateItems'])->name('updateItems');
+            Route::put('/update-Items/{id}', [OrderController::class, 'updateItems'])->name('updateItems');
             Route::delete('/delete-Items/{id}', [OrderController::class, 'deleteItems'])->name('deleteItems');
             Route::post('/createItems/{id}', [OrderController::class, 'createItems'])->name('createItems');
             Route::get('/food-items-by-category/{id}', [OrderController::class, 'getFoodItemsByCategory'])->name('getFoodItemsByCategory');

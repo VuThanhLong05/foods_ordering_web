@@ -13,6 +13,7 @@ class UserController extends Controller
 {
     public function index()
     {
+        $this->authorize('viewAny',User::class);
         $users = User::orderBy('created_at', 'desc')->paginate(10);
         return view('admin.Users.index', compact('users'));
     }
@@ -33,15 +34,18 @@ class UserController extends Controller
     }
 
     public function create()
-    {  
+    {
         
         return view('admin.Users.create');
     }
 
     public function store(UserRequest $request)
     {
+        $this->authorize('create',User::class);
+        $request->merge([
+            'status' => $request->get('status', 'customer'),
+        ]);
         $data = $request->validated();
-        $this->authorize('create');
         $data['password'] = Hash::make($data['password']);
         User::create($data);
         return redirect()
@@ -63,6 +67,7 @@ class UserController extends Controller
 
     public function update(UserRequest $request, string $id)
     {
+        $this->authorize('update',User::class);
         $user = User::findOrFail($id);
         $data = $request->validated();
 
@@ -90,6 +95,7 @@ class UserController extends Controller
 
     public function destroy(string $id)
     {
+        $this->authorize('delete',User::class);
         $user = User::findOrFail($id);
         $user->delete();
         return redirect()
@@ -99,6 +105,7 @@ class UserController extends Controller
 
     public function forceDelete(string $id)
     {
+        $this->authorize('forceDelete',User::class);
         $user = User::withTrashed()->findOrFail($id);
 
         $user->forceDelete();

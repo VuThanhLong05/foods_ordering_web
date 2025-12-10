@@ -29,11 +29,8 @@
                 </thead>
                 <tbody>
                     @foreach ($orderItems as $orderItem)
-
                         <tr class="align-middle">
-                            {{-- Số thứ tự, sử dụng phương thức firstItem() của Laravel Paginator --}}
                             <th scope="row">#{{$orderItems->firstItem() + $loop->index }}</th>
-
                             <td class="text-center">{{ $orderItem->id }}</td>
                             <td class="text-center">{{ $orderItem->customer->name }}</td>
                             <td class="text-center" >{{ number_format($orderItem->total, 0, ',', '.') }} VND</td>
@@ -85,16 +82,7 @@
                                         class="btn btn-warning **btn-sm**">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
-                                    {{-- <form action="{{ route('admin.order.destroy', $orderItem->id) }}" method="POST"
-                                        class="d-inline">
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button title="Xóa" class="btn btn-danger **btn-sm**"
-                                            onclick="return confirm('Bạn có chắc chắn muốn xóa?')">
-                                            <i class="bi bi-x-circle"></i>
-                                        </button>
-                                    </form> --}}
+                                    
                                 </div>
                             </td>
                         </tr>

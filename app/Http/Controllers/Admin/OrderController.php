@@ -49,6 +49,7 @@ class OrderController extends Controller
         $order->update($request->validated());
         $paymentData = [
             'method' => $request->input('payment_method'),
+            'status'=> $request->input('payment_status'),
         ];
 
         if ($order->payment) {
@@ -62,11 +63,12 @@ class OrderController extends Controller
 
     public function updateItems(OrderItemRequest $request, string $id)
     {
-
+        
         // Lấy OrderItem và tải trước Order để dùng trong Model Hook (tối ưu hiệu suất)
         $orderItem = OrderItem::with('order', 'foodItem')->findOrFail($id);
         $newQuantity = $request->input('food-item-quantity');
         $foodItem_id = $request->input('food_item_id');
+
         $itemName = $orderItem->name;
 
         if ($newQuantity <= 0) {

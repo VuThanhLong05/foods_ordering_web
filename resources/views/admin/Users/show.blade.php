@@ -92,9 +92,11 @@
     <a href="{{ route('admin.user.index') }}" class="btn btn-secondary">
         <i class="bi bi-arrow-left"></i> Quay lại
     </a>
+    @can('update', App\Models\User::class)
     <a href="{{ route('admin.user.edit', $user->id) }}" class="btn btn-warning">
         <i class="bi bi-pencil-square"></i> Chỉnh sửa
     </a>
+    @endcan
 </div>
 
 @endsection
