@@ -10,34 +10,55 @@ use Illuminate\Support\Facades\DB;
 
 class PaymentController extends Controller
 {
+    /**
+     * Redirect sang VNPay
+     */
     public function vnpay(Order $order)
     {
+        // Chỉ cho phép thanh toán khi order chưa paid
+        if ($order->status !== 'pending') {
+            return redirect()
+                ->route('client.cart.index')
+                ->with('error', 'Đơn hàng không hợp lệ để thanh toán');
+        }
+
         $amount = $order->total * 100;
 
         $data = [
-            'vnp_Version' => '2.1.0',
-            'vnp_Command' => 'pay',
-            'vnp_TmnCode' => env('VNP_TMN_CODE'),
-            'vnp_Amount' => $amount,
-            'vnp_CurrCode' => 'VND',
-            'vnp_TxnRef' => $order->id,   // 🔥 GẮN ORDER_ID
-            'vnp_OrderInfo' => 'Thanh toán đơn hàng #' . $order->id,
-            'vnp_OrderType' => 'billpayment',
-            'vnp_Locale' => 'vn',
-            'vnp_ReturnUrl' => route('client.payment.vnpay.return'),
-            'vnp_IpAddr' => request()->ip(),
+            'vnp_Version'     => '2.1.0',
+            'vnp_Command'     => 'pay',
+            'vnp_TmnCode'     => config('vnpay.tmn_code'),
+            'vnp_Amount'     => $amount,
+            'vnp_CurrCode'   => 'VND',
+            'vnp_TxnRef'     => $order->id,
+            'vnp_OrderInfo'  => 'Thanh toán đơn hàng #' . $order->code_order,
+            'vnp_OrderType'  => 'billpayment',
+            'vnp_Locale'     => 'vn',
+            'vnp_ReturnUrl'  => route('client.payment.vnpay.return'),
+            'vnp_IpAddr'     => request()->ip(),
             'vnp_CreateDate' => now()->format('YmdHis'),
         ];
 
+        // SORT KEY
         ksort($data);
-        $hashData = urldecode(http_build_query($data));
 
+        // BUILD HASH DATA (CHUẨN VNPAY)
+        $hashData = [];
+        foreach ($data as $key => $value) {
+            if ($value !== null && $value !== '') {
+                $hashData[] = urlencode($key) . '=' . urlencode($value);
+            }
+        }
+        $hashData = implode('&', $hashData);
+
+        // CREATE SECURE HASH
         $secureHash = hash_hmac(
             'sha512',
             $hashData,
             config('vnpay.hash_secret')
         );
 
+        // REDIRECT TO VNPAY
         return redirect(
             config('vnpay.url') . '?' .
                 http_build_query($data) .
@@ -45,56 +66,74 @@ class PaymentController extends Controller
         );
     }
 
+    /**
+     * VNPay return
+     */
     public function vnpayReturn(Request $request)
     {
         $input = $request->all();
-        $vnpSecureHash = $input['vnp_SecureHash'];
 
-        unset($input['vnp_SecureHash']);
-        unset($input['vnp_SecureHashType']);
+        $vnpSecureHash = $input['vnp_SecureHash'] ?? '';
+        unset($input['vnp_SecureHash'], $input['vnp_SecureHashType']);
 
+        // SORT
         ksort($input);
-        $hashData = urldecode(http_build_query($input));
 
+        // BUILD HASH DATA
+        $hashData = [];
+        foreach ($input as $key => $value) {
+            if ($value !== null && $value !== '') {
+                $hashData[] = urlencode($key) . '=' . urlencode($value);
+            }
+        }
+        $hashData = implode('&', $hashData);
+
+        // VERIFY HASH
         $myHash = hash_hmac(
             'sha512',
             $hashData,
             config('vnpay.hash_secret')
         );
 
-        // ❌ Sai chữ ký → bỏ
         if ($myHash !== $vnpSecureHash) {
             return redirect()
                 ->route('client.cart.index')
-                ->with('error', 'Chữ ký không hợp lệ');
+                ->with('error', 'Chữ ký VNPay không hợp lệ');
         }
 
-        // ❌ Thanh toán fail
+        // THANH TOÁN THẤT BẠI
         if ($request->vnp_ResponseCode !== '00') {
+
+            $order = Order::find($request->vnp_TxnRef);
+            if ($order && $order->status === 'pending') {
+                $order->update([
+                    'status' => 'canceled',
+                ]);
+            }
+
             return redirect()
                 ->route('client.cart.index')
-                ->with('error', 'Thanh toán không thành công');
+                ->with('error', 'Thanh toán VNPay không thành công');
         }
 
+        // THANH TOÁN THÀNH CÔNG
         DB::transaction(function () use ($request) {
 
             $order = Order::findOrFail($request->vnp_TxnRef);
 
-            // ✅ Cập nhật payment
             Payment::where('order_id', $order->id)->update([
-                'status' => true,
-                'paid_at' => now(),
+                'status'         => 1, // đã thanh toán
+                'paid_at'        => now(),
                 'transaction_id' => $request->vnp_TransactionNo,
             ]);
 
-            // ✅ Cập nhật order
             $order->update([
-                'status' => 'paid',
+                'status' => 'confirmed',
             ]);
         });
 
         return redirect()
             ->route('client.home')
-            ->with('success', 'Thanh toán thành công');
+            ->with('success', 'Thanh toán VNPay thành công 🎉');
     }
 }

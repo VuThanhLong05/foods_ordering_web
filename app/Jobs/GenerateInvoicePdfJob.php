@@ -28,11 +28,11 @@ class GenerateInvoicePdfJob implements ShouldQueue
     {
         //
         $order = $this->order;
-        $pdf = PDF::loadView('invoices.order_invoice', compact('order'));
+        // $pdf = PDF::loadView('invoices.order_invoice', compact('order'));
         $filename = 'invoices/invoice-' . $order->id . '-' . now()->format('YmdHis') . '.pdf';
 
         // 2. Lưu file PDF vào Public Storage (hoặc S3)
         // Đảm bảo disk 'public' đã được symlinked: php artisan storage:link
-        Storage::disk('public')->put($filename, $pdf->output());
+        // Storage::disk('public')->put($filename, $pdf->output());
     }
 }

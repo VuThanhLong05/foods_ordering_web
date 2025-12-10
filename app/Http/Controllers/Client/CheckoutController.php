@@ -128,7 +128,7 @@ class CheckoutController extends Controller
                     $promotion->usage_limit !== null &&
                     $promotion->used_count >= $promotion->usage_limit
                 ) {
-                    throw new \Exception('Mã giảm giá đã hết lượt sử dụng');
+                    throw ValidationException::withMessages(['Mã giảm giá đã hết lượt sử dụng']);
                 }
 
                 if ($promotion->usage_limit_per_user !== null) {
@@ -163,9 +163,10 @@ class CheckoutController extends Controller
             }
 
             $total = max(0, $subtotal - $discount);
-
+            $lastOrder = Order::latest('id')->first();  
+            $nextId = $lastOrder ? ($lastOrder->id + 1) : 1;
             $order = Order::create([
-                // 'code_order'   => 'ORD-' . now()->format('Ymd') . '-' . rand(1000, 9999),
+                'code_order'   => 'ORD-' . now()->format('Ymd') . '-' . $nextId,
 
                 'user_id'      => Auth::id(),
                 'customer_id'  => $customer->id,
@@ -210,6 +211,7 @@ class CheckoutController extends Controller
             DB::commit();
 
             if ($validated['payment_method'] === 'vnpay') {
+                // dd($validated['payment_method']);.
                 return redirect()->route('client.payment.vnpay', $order->id);
             }
 
