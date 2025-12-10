@@ -29,8 +29,8 @@ class WelcomeEmail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Thư chào mừng!',
-            from:'viethoangtran752@gmail.com',
+            subject: '🎉 Chào mừng bạn đến với FoodHub!',
+            from:env('MAIL_FROM_ADDRESS'),
             
         );
     }
@@ -41,7 +41,7 @@ class WelcomeEmail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'view.name',
+            view: 'emails.user.welcome',
         );
     }
 
