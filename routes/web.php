@@ -133,11 +133,13 @@ Route::prefix('/')->name('client.')->group(function () {
         Route::post('/store', [CheckoutController::class, 'store'])->name('store');
     });
 
-    Route::get('/payment/vnpay/{order}', [PaymentController::class, 'vnpay'])
-        ->name('payment.vnpay');
+    Route::prefix('order')->name('order.')->group(function () {
+        Route::get('/', [CheckoutController::class, 'index'])->name('index');
+    });
 
-    Route::get('/payment/vnpay/return', [PaymentController::class, 'vnpayReturn'])
-        ->name('payment.vnpay.return');
+    Route::get('/payment/vnpay/return', [PaymentController::class, 'vnpayReturn'])->name('payment.vnpay.return');
+    Route::get('/payment/vnpay/{order}', [PaymentController::class, 'vnpay'])->name('payment.vnpay');
+
 });
 
 require __DIR__ . '/auth.php';
