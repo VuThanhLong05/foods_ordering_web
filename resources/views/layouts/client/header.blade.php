@@ -34,9 +34,9 @@
                         <span>Yêu thích</span>
                     </a> -->
                     <a href="{{route('client.cart.index')}}" class="nav-icon">
-                        <i class="fas fa-shopping-cart"></i>
-                        <span class="badge">{{ $cartCount }}</span>
-                        <span>Giỏ hàng</span>
+                        <i class="bi bi-basket2" title="Giỏ hàng"></i>
+                        <span class="badge1">{{ $cartCount }}</span>
+                        <!-- <span>Giỏ hàng</span> -->
                     </a>
                     @auth
                     <ul class="navbar-nav">
@@ -70,6 +70,16 @@
                                 </li>
 
                                 <li>
+                                    <a class="dropdown-item" href="{{route('client.order.index')}}">
+                                        <i class="fas fa-clipboard-list me-2"></i> Lịch sử đặt
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+
+                                <li>
                                     <form method="POST" action="{{ route('logout') }}">
                                         @csrf
                                         <button type="submit" class="dropdown-item">
@@ -81,7 +91,6 @@
                         </li>
                     </ul>
                     @else
-                    {{-- Khi chưa đăng nhập, hiển thị nút Đăng nhập --}}
                     <a href="{{ route('login') }}" class="btn btn-primary">
                         <i class="fas fa-sign-in-alt"></i>
                         Đăng nhập
@@ -101,9 +110,9 @@
         <div class="container">
             <ul>
                 <li><a href="{{ url('/') }}" class="active"><i class="fas fa-home"></i> Trang chủ</a></li>
+                <li><a href="#"><i class="fas fa-hamburger"></i> Thực đơn</a></li>
                 <li><a href="#"><i class="fas fa-fire"></i> Khuyến mãi</a></li>
                 <li><a href="#"><i class="fas fa-store"></i> Nhà hàng</a></li>
-                <li><a href="#"><i class="fas fa-hamburger"></i> Món ăn</a></li>
                 <li><a href="#"><i class="fas fa-newspaper"></i> Tin tức</a></li>
                 <li><a href="#"><i class="fas fa-phone-alt"></i> Liên hệ</a></li>
             </ul>

@@ -122,7 +122,8 @@ class PaymentController extends Controller
             $order = Order::findOrFail($request->vnp_TxnRef);
 
             Payment::where('order_id', $order->id)->update([
-                'status'         => 1, // đã thanh toán
+                'method' => 'vnpay',
+                'status'         => 1,
                 'paid_at'        => now(),
                 'transaction_id' => $request->vnp_TransactionNo,
             ]);
@@ -133,7 +134,7 @@ class PaymentController extends Controller
         });
 
         return redirect()
-            ->route('client.home')
-            ->with('success', 'Thanh toán VNPay thành công 🎉');
+            ->route('client.order.index')
+            ->with('success', 'Thanh toán VNPay thành công');
     }
 }

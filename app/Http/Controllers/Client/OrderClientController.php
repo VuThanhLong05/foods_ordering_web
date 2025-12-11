@@ -1,0 +1,181 @@
+<?php
+
+namespace App\Http\Controllers\Client;
+
+use App\Http\Controllers\Controller;
+use App\Models\Cart;
+use App\Models\CartItem;
+use App\Models\Customer;
+use App\Models\Order;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class OrderClientController extends Controller
+{
+    public function index(Request $request)
+    {
+        $ordersQuery = Order::query()->with(['orderItem', 'payment'])->orderByDesc('created_at');
+
+        if (Auth::check()) {
+            // USER ĐĂNG NHẬP
+            $ordersQuery->where('user_id', Auth::id());
+        } else {
+            // KHÁCH VÃNG LAI
+            $guestCookie = $request->cookie('guest_cookie');
+
+            if (!$guestCookie) {
+                return view('client.orders.index', [
+                    'orders' => collect(),
+                ]);
+            }
+
+            $customer = Customer::where('guest_cookie', $guestCookie)->first();
+
+            if (!$customer) {
+                return view('client.orders.index', [
+                    'orders' => collect(),
+                ]);
+            }
+
+            $ordersQuery->where('customer_id', $customer->id);
+        }
+
+        $orders = $ordersQuery->paginate(10);
+
+        return view('client.orders.index', compact('orders'));
+    }
+
+    public function show(Request $request, $id)
+    {
+        $orderQuery = Order::with([
+            'orderItem.foodItem',
+            'payment',
+        ]);
+
+        if (Auth::check()) {
+            // USER đăng nhập
+            $orderQuery->where('user_id', Auth::id());
+        } else {
+            // KHÁCH VÃNG LAI
+            $guestCookie = $request->cookie('guest_cookie');
+
+            if (!$guestCookie) {
+                abort(403);
+            }
+
+            $customer = Customer::where('guest_cookie', $guestCookie)->first();
+
+            if (!$customer) {
+                abort(403);
+            }
+
+            $orderQuery->where('customer_id', $customer->id);
+        }
+
+        $order = $orderQuery->where('id', $id)->firstOrFail();
+
+        return view('client.orders.show', compact('order'));
+    }
+
+    public function cancel(Request $request, $id)
+    {
+        // Lấy order theo quyền của user hoặc customer guest
+        $orderQuery = Order::query();
+
+        if (Auth::check()) {
+            $orderQuery->where('user_id', Auth::id());
+        } else {
+            $guestCookie = $request->cookie('guest_cookie');
+
+            if (!$guestCookie) return abort(403);
+
+            $customer = Customer::where('guest_cookie', $guestCookie)->first();
+            if (!$customer) return abort(403);
+
+            $orderQuery->where('customer_id', $customer->id);
+        }
+
+        $order = $orderQuery->where('id', $id)->firstOrFail();
+
+        // Chỉ cho phép hủy khi trạng thái = pending
+        if ($order->status !== 'pending') {
+            return redirect()->back()->with('error', 'Đơn hàng không thể hủy!');
+        }
+
+        // Cập nhật trạng thái
+        $order->status = 'canceled';
+        $order->save();
+
+        return redirect()->back()->with('success', 'Hủy đơn hàng thành công!');
+    }
+
+    public function reorder(Request $request, $id)
+    {
+        // --- B1: Lấy order đúng quyền ---
+        $orderQuery = Order::with('orderItem.foodItem');
+
+        if (Auth::check()) {
+            $orderQuery->where('user_id', Auth::id());
+        } else {
+            $guestCookie = $request->cookie('guest_cookie');
+
+            if (!$guestCookie) abort(403);
+
+            $customer = Customer::where('guest_cookie', $guestCookie)->first();
+            if (!$customer) abort(403);
+
+            $orderQuery->where('customer_id', $customer->id);
+        }
+
+        $order = $orderQuery->where('id', $id)->firstOrFail();
+
+
+        // --- B2: Lấy hoặc tạo Cart ---
+        if (Auth::check()) {
+            $cart = Cart::firstOrCreate([
+                'user_id' => Auth::id(),
+            ]);
+        } else {
+            $guestCookie = $request->cookie('guest_cookie');
+
+            // KHÔNG tạo cookie mới nếu đã có → dùng lại
+            if (!$guestCookie) {
+                $guestCookie = uniqid('guest_', true);
+                cookie()->queue('guest_cookie', $guestCookie, 60 * 24 * 30);
+            }
+
+            $customer = Customer::firstOrCreate([
+                'guest_cookie' => $guestCookie,
+            ]);
+
+            $cart = Cart::firstOrCreate([
+                'customer_id' => $customer->id,
+            ]);
+        }
+
+
+        // --- B3: Thêm lại sản phẩm vào giỏ ---
+        foreach ($order->orderItem as $item) {
+
+            $cartItem = CartItem::where([
+                'cart_id'      => $cart->id,
+                'food_item_id' => $item->food_item_id,
+            ])->first();
+
+            if ($cartItem) {
+                // tăng số lượng nếu đã tồn tại
+                $cartItem->increment('quantity', $item->quantity);
+            } else {
+                // thêm mới nếu chưa có
+                CartItem::create([
+                    'cart_id'      => $cart->id,
+                    'food_item_id' => $item->food_item_id,
+                    'price'        => $item->price,
+                    'quantity'     => $item->quantity,
+                ]);
+            }
+        }
+
+        return redirect()->route('client.cart.index')->with('success', 'Đã thêm các sản phẩm vào giỏ hàng!');
+    }
+}

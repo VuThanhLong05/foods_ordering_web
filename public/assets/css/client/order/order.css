@@ -1,0 +1,184 @@
+.card {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.table thead th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    color: #495057;
+}
+
+.table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+    transform: translateX(2px);
+}
+
+.badge {
+    font-weight: 500;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn-outline-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(13, 110, 253, 0.2);
+}
+
+.text-primary {
+    color: #0d6efd !important;
+}
+
+h2 i {
+    font-size: 1.5rem;
+    vertical-align: middle;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .table thead {
+        display: none;
+    }
+
+    .table tbody tr {
+        display: block;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 1rem;
+        background: #fff;
+    }
+
+    .table tbody tr:hover {
+        transform: none;
+    }
+
+    .table tbody td,
+    .table tbody th {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border: none;
+        text-align: left !important;
+    }
+
+    .table tbody td::before,
+    .table tbody th::before {
+        content: attr(data-label);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        color: #6c757d;
+        flex: 0 0 40%;
+    }
+
+    .table tbody th::before {
+        content: "Mã đơn:";
+    }
+
+    .table tbody tr td:nth-child(2)::before {
+        content: "Ngày đặt:";
+    }
+
+    .table tbody tr td:nth-child(3)::before {
+        content: "Giá trị:";
+    }
+
+    .table tbody tr td:nth-child(4)::before {
+        content: "Trạng thái:";
+    }
+
+    .table tbody tr td:nth-child(5)::before {
+        content: "Thanh toán:";
+    }
+
+    .table tbody tr td:nth-child(6)::before {
+        content: "Thao tác:";
+    }
+
+    .table tbody tr td:nth-child(6) {
+        justify-content: flex-end;
+    }
+
+    .table tbody tr td:nth-child(6)::before {
+        display: none;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .container {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+
+    h2 {
+        font-size: 1.25rem;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.8rem !important;
+    }
+}
+
+.text-muted {
+    display: none;
+}
+
+/* Pagination Styles */
+.pagination {
+    margin: 0;
+}
+
+.pagination .page-link {
+    color: #0d6efd;
+    border: 1px solid #dee2e6;
+    padding: 0.5rem 0.75rem;
+    margin: 0 0.2rem;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.pagination .page-link:hover {
+    background-color: #0d6efd;
+    color: white;
+    border-color: #0d6efd;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 6px rgba(13, 110, 253, 0.2);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+    font-weight: 600;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #6c757d;
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+}

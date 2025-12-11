@@ -163,7 +163,7 @@ class CheckoutController extends Controller
             }
 
             $total = max(0, $subtotal - $discount);
-            $lastOrder = Order::latest('id')->first();  
+            $lastOrder = Order::latest('id')->first();
             $nextId = $lastOrder ? ($lastOrder->id + 1) : 1;
             $order = Order::create([
                 'code_order'   => 'ORD-' . now()->format('Ymd') . '-' . $nextId,
@@ -220,7 +220,7 @@ class CheckoutController extends Controller
             }
 
             return redirect()
-                ->route('client.checkout.index', $order->id)
+                ->route('client.order.index', $order->id)
                 ->with('success', 'Đặt hàng thành công');
         } catch (ValidationException $e) {
             DB::rollBack();
