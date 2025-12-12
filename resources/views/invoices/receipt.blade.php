@@ -206,7 +206,7 @@
             <p>{{ $order->updated_at->format('d/m/Y H:i') }}</p>
             <p>Ma hoa don: {{ $order->code_order }}</p>
             @php
-                $num = strstr($order->code_order, '-', false);
+                $num = Str::afterLast($order->code_order, '-');
             @endphp
             <p>Don hang # {{ $num }}</p>
             <p>Nguoi nhan: {{ Str::slug($order->user?->name ?? $order->customer?->name ?? 'Khach vang lai')}}</p>
