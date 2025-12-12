@@ -49,6 +49,10 @@ class CartService
             ->where('food_item_id', $foodItemId)
             ->first();
 
+        // if ($food->status == false) {
+        //     return back()->with('success', 'Sản phẩm đã hết không thể thêm vào giỏ hàng');
+        // }
+
         if ($item) {
             $item->quantity += $quantity;
         } else {

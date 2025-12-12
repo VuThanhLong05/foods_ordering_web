@@ -1,0 +1,160 @@
+@extends('layouts.layout_client')
+
+@section('title', 'Chi tiết đơn hàng')
+
+<link rel="stylesheet" href="{{ asset('assets/css/client/order/show.css') }}">
+
+@section('content')
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <a href="{{ route('client.order.index') }}" class="btn btn-outline-secondary btn-sm mb-2">
+                        <i class="bi bi-arrow-left me-1"></i>Quay lại
+                    </a>
+                    <h3 class="fw-bold mb-0">Chi tiết đơn hàng: #{{ $order->code_order }}</h3>
+                </div>
+                <div>
+                    @if ($order->status == 'finished')
+                    <form action="{{ route('client.order.reorder', $order->id) }}" method="POST" class="d-inline">
+                        @csrf
+                        <button class="btn btn-outline-success btn-sm" title="Đặt lại">
+                            <i class="bi bi-repeat me-1"></i> Đặt lại
+                        </button>
+                    </form>
+                    @endif
+
+                    @if($order->status === 'pending')
+                    <form action="{{ route('client.order.cancel', $order->id) }}"
+                        method="POST"
+                        class="d-inline"
+                        onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng?')">
+                        @csrf
+                        @method('PUT')
+                        <button class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-x-circle me-1"></i>Hủy đơn
+                        </button>
+                    </form>
+
+                    @endif
+                    @if ($order->payment->status === 0 && $order->status != 'canceled')
+                    <a href="{{ route('client.payment.vnpay', $order->id) }}"
+                        class="btn btn-outline-info  btn-sm">
+                        <i class="bi bi-credit-card me-1"></i>Thanh toán
+                    </a>
+                    @endif
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-3">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <small class="text-muted d-block mb-1">Ngày đặt</small>
+                            <strong>{{ $order->created_at->format('d/m/Y H:i') }}</strong>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted d-block mb-1">Trạng thái thanh toán</small>
+                            @if($order->payment && $order->payment->status == 1)
+                            <span class="badge bg-success">Đã thanh toán</span>
+                            @else
+                            <span class="badge bg-warning text-dark">Chưa thanh toán</span>
+                            @endif
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted d-block mb-1">Phương thức</small>
+                            @switch($order->payment->method)
+                            @case('cash')
+                            <span class="badge bg-success-subtle text-success">
+                                <i class="bi bi-cash-coin me-1"></i>Tiền mặt
+                            </span>
+                            @break
+                            @case('momo')
+                            <img src="https://kiwaco.vn/Uploads/thanh-toan-tien-nuoc-qua-kenh-thanh-toan-momo.png"
+                                style="max-width:60px; height:auto;"
+                                alt="MoMo">
+                            @break
+                            @case('vnpay')
+                            <img src="https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png"
+                                style="max-width:70px; height:auto;"
+                                alt="VNPAY">
+                            @break
+                            @endswitch
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted d-block mb-1">Ghi chú</small>
+                            <strong>{{ $order->note ?? 'Không có' }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="px-3 py-3 fw-semibold">Sản phẩm</th>
+                                    <th class="px-3 py-3 fw-semibold text-end">Đơn giá</th>
+                                    <th class="px-3 py-3 fw-semibold text-center">Số lượng</th>
+                                    <th class="px-3 py-3 fw-semibold text-end">Tổng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($order->orderItem as $detail)
+                                <tr>
+                                    <td class="px-3 py-3">
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ asset('storage/' . $detail->foodItem->image_path) }}"
+                                                alt="{{ $detail->foodItem->name }}"
+                                                class="rounded me-3"
+                                                style="width: 60px; height: 60px; object-fit: cover;">
+                                            <div>
+                                                <div class="fw-semibold">{{ $detail->foodItem->name }}</div>
+                                                @if($detail->variant)
+                                                <small class="text-muted">({{ $detail->variant }})</small>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-3 py-3 text-end">
+                                        <span class="text-danger fw-semibold">{{ number_format($detail->price, 0, ',', '.') }}đ</span>
+                                    </td>
+                                    <td class="px-3 py-3 text-center">
+                                        <span>{{ $detail->quantity }}</span>
+                                    </td>
+                                    <td class="px-3 py-3 text-end">
+                                        <span class="text-danger fw-semibold">{{ number_format($detail->price * $detail->quantity, 0, ',', '.') }}đ</span>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-3">
+                    <div class="row justify-content-end">
+                        <div class="col-md-6 col-lg-5">
+                            <div class="d-flex justify-content-between mb-2 py-2 border-bottom">
+                                <span>Khuyến mãi</span>
+                                <span class="text-danger fw-semibold">-{{ number_format($order->discount ?? 0, 0, ',', '.') }}đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-2">
+                                <span class="fs-5 fw-bold">Tổng tiền</span>
+                                <span class="fs-4 text-danger fw-bold">{{ number_format($order->total, 0, ',', '.') }}đ</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@endsection

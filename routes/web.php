@@ -12,6 +12,7 @@ use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\CheckoutController;
 use App\Http\Controllers\Client\ClientController;
 use App\Http\Controllers\Client\PaymentController;
+use App\Http\Controllers\Client\OrderClientController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -134,12 +135,20 @@ Route::prefix('/')->name('client.')->group(function () {
     });
 
     Route::prefix('order')->name('order.')->group(function () {
-        Route::get('/', [CheckoutController::class, 'index'])->name('index');
+        Route::get('/', [OrderClientController::class, 'index'])->name('index');
+        Route::get('/{id}', [OrderClientController::class, 'show'])->name('show');
+        Route::put('/orders/{id}/cancel', [OrderClientController::class, 'cancel'])->name('cancel');
+        Route::post('/orders/{id}/reorder', [OrderClientController::class, 'reorder'])->name('reorder');
     });
+
+    Route::prefix('menu')->name('menu.')->group(function () {
+        Route::get('/', [ClientController::class, 'getMenu'])->name('getMenu');
+    });
+    Route::get('/{id}', [ClientController::class, 'detailFoodItem'])->name('detaiFoodItem');
+
 
     Route::get('/payment/vnpay/return', [PaymentController::class, 'vnpayReturn'])->name('payment.vnpay.return');
     Route::get('/payment/vnpay/{order}', [PaymentController::class, 'vnpay'])->name('payment.vnpay');
-
 });
 
 require __DIR__ . '/auth.php';

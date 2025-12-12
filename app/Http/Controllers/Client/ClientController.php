@@ -15,4 +15,67 @@ class ClientController extends Controller
         $products = FoodItem::where('is_featured', true)->orderBy('created_at', 'desc')->get();
         return view('client.index', compact('categories', 'products'));
     }
+
+    public function getMenu(Request $request)
+    {
+        $request->validate([
+            'min_price' => 'nullable|integer|min:0',
+            'max_price' => 'nullable|integer|min:0',
+            'category_id' => 'nullable|integer|exists:categories,id',
+        ], [
+            'min_price.integer' => 'Giá tối thiểu phải là số nguyên.',
+            'min_price.min' => 'Giá tối thiểu không được âm.',
+
+            'max_price.integer' => 'Giá tối đa phải là số nguyên.',
+            'max_price.min' => 'Giá tối đa không được âm.',
+
+            'category_id.integer' => 'Mã danh mục không hợp lệ.',
+            'category_id.exists' => 'Danh mục đã chọn không tồn tại.',
+        ]);
+
+        if ($request->filled('min_price') && $request->filled('max_price')) {
+            if ($request->min_price >= $request->max_price) {
+                return back()->withErrors([
+                    'min_price' => 'Giá tối thiểu phải nhỏ hơn giá tối đa.',
+                    'max_price' => 'Giá tối đa phải lớn hơn giá tối thiểu.',
+                ])->withInput();
+            }
+        }
+
+        $min = $request->min_price;
+        $max = $request->max_price;
+
+        if (!is_null($min) && !is_null($max) && $min >= $max) {
+            return back()
+                ->withErrors(['min_price' => 'Giá tối thiểu phải nhỏ hơn giá tối đa.'])
+                ->withInput();
+        }
+
+        $categoryId = $request->category_id;
+
+        $categoriesAll = Category::all();
+
+        $categoriesQuery = Category::with(['food_items' => function ($q) use ($min, $max) {
+            if (!is_null($min)) $q->where('price', '>=', $min);
+            if (!is_null($max)) $q->where('price', '<=', $max);
+        }]);
+
+        // Nếu chọn category → chỉ lấy category đó
+        if (!empty($categoryId)) {
+            $categoriesQuery->where('id', $categoryId);
+        }
+
+        $categoriesFiltered = $categoriesQuery->paginate(8);
+
+        return view('client.menu.index', compact('categoriesAll', 'categoriesFiltered'));
+    }
+
+    public function detailFoodItem($id)
+    {
+        $foodItem = FoodItem::findOrFail($id);
+
+        $relatedItems = FoodItem::where('category_id', $foodItem->category_id)->where('id', '!=', $foodItem->id)->paginate(12);
+        // dd($foodItem, $relatedItems);
+        return view('client.detailFoodItem', compact('foodItem', 'relatedItems'));
+    }
 }
