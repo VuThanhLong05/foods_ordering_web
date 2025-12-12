@@ -110,7 +110,7 @@
         <div class="container">
             <ul>
                 <li><a href="{{ url('/') }}" class="active"><i class="fas fa-home"></i> Trang chủ</a></li>
-                <li><a href="#"><i class="fas fa-hamburger"></i> Thực đơn</a></li>
+                <li><a href="{{route('client.menu.getMenu')}}"><i class="fas fa-hamburger"></i> Thực đơn</a></li>
                 <li><a href="#"><i class="fas fa-fire"></i> Khuyến mãi</a></li>
                 <li><a href="#"><i class="fas fa-store"></i> Nhà hàng</a></li>
                 <li><a href="#"><i class="fas fa-newspaper"></i> Tin tức</a></li>

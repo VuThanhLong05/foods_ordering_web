@@ -141,6 +141,12 @@ Route::prefix('/')->name('client.')->group(function () {
         Route::post('/orders/{id}/reorder', [OrderClientController::class, 'reorder'])->name('reorder');
     });
 
+    Route::prefix('menu')->name('menu.')->group(function () {
+        Route::get('/', [ClientController::class, 'getMenu'])->name('getMenu');
+    });
+    Route::get('/{id}', [ClientController::class, 'detailFoodItem'])->name('detaiFoodItem');
+
+
     Route::get('/payment/vnpay/return', [PaymentController::class, 'vnpayReturn'])->name('payment.vnpay.return');
     Route::get('/payment/vnpay/{order}', [PaymentController::class, 'vnpay'])->name('payment.vnpay');
 });

@@ -17,13 +17,20 @@
         </div>
 
         <div class="category-grid">
+            @foreach($categories as $category)
+            <a href="{{ route('client.menu.getMenu', ['category_id' => $category->id]) }}" class="category-card">
+                @if($category->image)
+                    <img src="{{ asset('storage/' . $category->image) }}"
+                         alt="{{ $category->name }}"
+                         class="category-image">
+                @else
+                    <div class="category-image bg-light d-flex align-items-center justify-content-center">
+                        <i class="bi bi-image text-secondary" style="font-size: 3rem;"></i>
+                    </div>
+                @endif
 
-            @foreach ( $categories as $category )
-            <!-- Category 1: Khuyến Mãi -->
-            <a href="#" class="category-card">
-                <img src="{{ asset('storage/' . $category->image) }}" alt="{{$category->name}}" class="category-image">
                 <div class="category-overlay">
-                    <span class="category-name">{{$category->name}}</span>
+                    <span class="category-name">{{ $category->name }}</span>
                     <span class="category-arrow">
                         <i class="fas fa-arrow-right"></i>
                     </span>
@@ -55,22 +62,34 @@
 
             <div class="product-slider">
                 <div class="product-slider-track" id="productTrack">
-                    @foreach ($products as $product)
+                    @foreach($products as $product)
                     <div class="product-card">
-                        <div class="product-image-wrapper">
-                            <img src="{{ asset('storage/' . $category->image) }}" alt="{{ $product->name }}" class="product-image">
-
-                            @if ($product->created_at->diffInDays(now()) <= 5)
-                                <span class="product-badge badge-new">Mới</span>
+                        <a href="{{ route('client.detaiFoodItem', $product->id) }}" class="text-decoration-none">
+                            <div class="product-image-wrapper">
+                                @if($product->image_path)
+                                    <img src="{{ asset('storage/' . $product->image_path) }}"
+                                         alt="{{ $product->name }}"
+                                         class="product-image">
+                                @else
+                                    <div class="product-image bg-light d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-image text-secondary" style="font-size: 3rem;"></i>
+                                    </div>
                                 @endif
 
-                                @if ($product->is_featured)
-                                <span class="product-badge badge-hot">Hot</span>
+                                @if($product->created_at->diffInDays(now()) <= 5)
+                                    <span class="product-badge badge-new">Mới</span>
                                 @endif
-                        </div>
+
+                                @if($product->is_featured)
+                                    <span class="product-badge badge-hot">Hot</span>
+                                @endif
+                            </div>
+                        </a>
 
                         <div class="product-content">
-                            <h3 class="product-name">{{ $product->name }}</h3>
+                            <a href="{{ route('client.detaiFoodItem', $product->id) }}" class="text-decoration-none">
+                                <h3 class="product-name">{{ $product->name }}</h3>
+                            </a>
                             <p class="product-description">{{ $product->description }}</p>
 
                             <div class="product-footer">
@@ -78,12 +97,21 @@
                                     <span class="product-price">{{ number_format($product->price, 0, ',', '.') }}<span class="currency">đ</span></span>
                                 </div>
 
-                                <form action="{{ route('client.cart.add') }}" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="food_item_id" value="{{ $product->id }}">
-                                    <input type="hidden" name="quantity" value="1">
-                                    <button type="submit" class="btn-add-cart">Thêm</button>
-                                </form>
+                                @if($product->status == 1)
+                                    <form action="{{ route('client.cart.add') }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="food_item_id" value="{{ $product->id }}">
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="btn-add-cart">
+                                            <i class="bi bi-cart-plus"></i>
+                                            Thêm
+                                        </button>
+                                    </form>
+                                @else
+                                    <button disabled class="btn-add-cart btn-disabled">
+                                        Hết hàng
+                                    </button>
+                                @endif
                             </div>
                         </div>
                     </div>
