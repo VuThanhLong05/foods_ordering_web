@@ -101,7 +101,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         Route::get('/edit/{id}', [OrderController::class, 'edit'])->name('edit');
         Route::put('/update/{id}', [OrderController::class, 'update'])->name('update');
         Route::get('/show/{id}', [OrderController::class, 'show'])->name('show');
-
+        Route::get('/deleted-order/', [OrderController::class, 'deleted'])->name('deleted');
 
         // Route::get('/deleted-order/', [OrderController::class, 'deleted'])->name('deleted');
         // Route::delete('/force-delete/{id}', [OrderController::class, 'forceDelete'])->name('forceDelete');

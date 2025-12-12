@@ -1,4 +1,16 @@
 document.addEventListener("DOMContentLoaded", function () {
+    //-------------------------------------------UPDATE ORDER----------------------------------------
+    const orderStatus  = document.getElementById('order-status');
+    const paymentStatus = document.getElementById('payment-status');
+    
+    orderStatus.addEventListener('change',function (){
+        const status = this.value;
+        console.log(status);
+        
+        if(status == 'confirmed' || status == 'finished'){
+            paymentStatus.value = 1;
+        }else paymentStatus.value = 0;
+    });
     // ------------------------------------------UPDATE ORDER_ITEMS----------------------------------
     // Lắng nghe sự kiện thay đổi của TẤT CẢ input số lượng
     document.querySelectorAll(".item-quantity").forEach(function (input) {

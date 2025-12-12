@@ -7,6 +7,7 @@
     <title></title>
     <style>
         .body {
+            font-family: 'DejaVu Sans', sans-serif;
             background-color: #f0f0f0;
             display: flex;
             justify-content: center;
@@ -41,7 +42,7 @@
             margin-bottom: 5px;
         }
 
-        .jollibee-icon {
+        .FoodHub-icon {
             /* Mô phỏng hình dạng mũ đầu bếp đơn giản */
             width: 30px;
             height: 15px;
@@ -134,10 +135,8 @@
             /* Đường kẻ trên tổng số */
             padding-top: 3px;
             display: inline-block;
-            /* Quan trọng để đường kẻ chỉ nằm dưới số tiền */
         }
 
-        /* --- Chi tiết Thanh toán --- */
         .payment-details {
             margin: 10px 0;
         }
@@ -191,91 +190,68 @@
     <div class="receipt">
         <div class="header">
             <div class="logo-placeholder">
-                <div class="jollibee-icon"></div>
+                <div class="FoodHub-icon"></div>
             </div>
-            <h1>Jollibee</h1>
-            <h2>Jollibee Las Vegas</h2>
+            <h1>FoodHub</h1>
+            <h2>FoodHub Las Vegas</h2>
             <p>3890 S Maryland Parkway, Suite 137</p>
             <p>Las Vegas NV 89119</p>
             <p>(702) 893-3005</p>
-            <p>Jb-lasvegas@jollibeeusa.com</p>
+            <p>FH-lasvegas@FoodHub.com</p>
         </div>
 
         <div class="divider">***************************************************</div>
 
         <div class="transaction-details">
-            <p>5/24/2025, 11:47:32 AM</p>
-            <p>Invoice number: 340</p>
-            <p>Order # 358</p>
-            <p>Order taker: Lila T.</p>
+            <p>{{ $order->updated_at->format('d/m/Y H:i') }}</p>
+            <p>Ma hoa don: {{ $order->code_order }}</p>
+            @php
+                $num = strstr($order->code_order, '-', false);
+            @endphp
+            <p>Don hang # {{ $num }}</p>
+            <p>Nguoi nhan: {{ Str::slug($order->user?->name ?? $order->customer?->name ?? 'Khach vang lai')}}</p>
         </div>
 
         <div class="divider">---------------------------------------------------</div>
 
         <div class="item-list">
-            <p class="section-title">Details</p>
-
+            <p class="section-title">CHI TIET</p>
+            @foreach ($order->orderItem as $item)
             <div class="item">
-                <span class="item-name">1 Family bundle--10pcs</span>
-                <span class="item-price">$29.99</span>
+                <span class="item-name">{{ $item->name }}</span>
+                <span class="item-price">{{ number_format($item->total, 0, ',', '.') }} VND</span>
             </div>
             <div class="item">
-                <span class="item-name">Chickenjoy bucket + 3 large sides</span>
+                <span class="item-name">{{ $item->foodItem->name }}</span>
+                <span class="item-name">{{ $item->quantity }}</span>
             </div>
+            @endforeach
         </div>
 
         <div class="divider-thin">---------------------------------------------------</div>
 
         <div class="summary">
             <div class="summary-row">
-                <span class="label">Subtotal</span>
-                <span class="value">$29.99</span>
+                <span class="label">Tong</span>
+                <span class="value">{{number_format( $order->subtotal, 0, ',', '.') }} VND</span>
             </div>
             <div class="summary-row">
-                <span class="label">Tax</span>
-                <span class="value">$2.51</span>
+                <span class="label">Giam gia</span>
+                <span class="value">{{number_format( $order?->discount ?? 0, 0, ',', '.') }} VND</span>
             </div>
-            <div class="summary-row total-row">
-                <span class="label"></span>
-                <span class="value total-price">$32.50</span>
+            <div class="divider-thin">---------------------------------------------------</div>
+            <div class="summary-row">
+                <span class="label">Tong thanh toan</span>
+                <span class="value ">{{number_format( $order->total, 0, ',', '.') }}</span>
             </div>
         </div>
 
-        <div class="divider-thin">---------------------------------------------------</div>
-
-        <div class="payment-details">
-            <div class="payment-row">
-                <span class="p-label">Card number</span>
-                <span class="p-value">**** **** **** 4922</span>
-            </div>
-            <div class="payment-row">
-                <span class="p-label">Card type</span>
-                <span class="p-value">Debit</span>
-            </div>
-            <div class="payment-row">
-                <span class="p-label">Card entry</span>
-                <span class="p-value">Chip</span>
-            </div>
-            <div class="payment-row">
-                <span class="p-label">Date/time</span>
-                <span class="p-value">11/20/2019 11:09 AM</span>
-            </div>
-            <div class="payment-row">
-                <span class="p-label">Reference #</span>
-                <span class="p-value reference">62845289260246240685C</span>
-            </div>
-            <div class="payment-row status-row">
-                <span class="p-label">Status</span>
-                <span class="p-value status-approved">APPROVED</span>
-            </div>
-        </div>
 
         <div class="divider">***************************************************</div>
 
         <div class="footer">
-            <p class="center-text">We'd love to hear about your experience. Please take our quick survey within 48 hours
-                for a chance to win a free Peach Mango Pie!</p>
-            <p class="center-text link-text">www.jollibeefoods.com</p>
+            <p class="center-text">Chung toi rat mong cho nhan duoc su danh gia cua ban! Hen gap lai ban vao mot ngay khong xa!</p>
+            <p class="center-text link-text">www.FoodHubfoods.com</p>
         </div>
 
     </div>

@@ -2,17 +2,25 @@
 
 namespace App\Http\Controllers\Client;
 
-use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
 use Illuminate\Http\Request;
+use App\Services\InvoiceService;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 
 class PaymentController extends Controller
 {
     /**
      * Redirect sang VNPay
      */
+    protected $invoiceService;
+
+    // Sử dụng Dependency Injection để inject Service
+    public function __construct(InvoiceService $invoiceService)
+    {
+        $this->invoiceService = $invoiceService;
+    }
     public function vnpay(Order $order)
     {
         // Chỉ cho phép thanh toán khi order chưa paid
@@ -72,7 +80,7 @@ class PaymentController extends Controller
     public function vnpayReturn(Request $request)
     {
         $input = $request->all();
-
+        $order = null;
         $vnpSecureHash = $input['vnp_SecureHash'] ?? '';
         unset($input['vnp_SecureHash'], $input['vnp_SecureHashType']);
 
@@ -117,7 +125,7 @@ class PaymentController extends Controller
         }
 
         // THANH TOÁN THÀNH CÔNG
-        DB::transaction(function () use ($request) {
+        DB::transaction(function () use ($order, $request) {
 
             $order = Order::findOrFail($request->vnp_TxnRef);
 
@@ -131,7 +139,13 @@ class PaymentController extends Controller
                 'status' => 'confirmed',
             ]);
         });
+        $order = Order::findOrFail($request->vnp_TxnRef);
+       
+        if ($order) {
+            // Cần tải lại Order để có trạng thái mới nhất (confirmed)
 
+            $this->invoiceService->sendInvoice($order);
+        }
         return redirect()
             ->route('client.home')
             ->with('success', 'Thanh toán VNPay thành công 🎉');

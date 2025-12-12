@@ -6,7 +6,9 @@
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="mb-0">Danh sách đơn hàng</h2>
-
+        <a title="Đơn hàng đã xóa" href="{{ route('admin.order.deleted') }}" class="btn btn-primary">
+                <i class="bi bi-trash"></i>
+            </a>
         
     </div>
 
@@ -78,11 +80,12 @@
                                     <a title="Chi tiết" href="{{ route('admin.order.show', $orderItem->id) }}"
                                         class="btn btn-primary **btn-sm**"><i class="bi bi-eye"></i>
                                     </a>
+                                    @can('update',$orderItem)
                                     <a title="Chỉnh sửa" href="{{ route('admin.order.edit', $orderItem->id) }}"
                                         class="btn btn-warning **btn-sm**">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
-                                    
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

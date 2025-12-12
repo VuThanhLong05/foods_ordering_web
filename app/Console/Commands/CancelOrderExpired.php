@@ -2,9 +2,11 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use Carbon\Carbon;
 use App\Models\Order;
+use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
+
 class CancelOrderExpired extends Command
 {
     /**
@@ -29,14 +31,19 @@ class CancelOrderExpired extends Command
         //
         $this->info('Starting checking and cancel expired order without pay after 15 minutes');
         $thresholdDate = Carbon::now()->subMinutes(10);
-        $cancelOrder = Order::where('status','pending')
-                            ->where('payment_method','VNPAY')
-                            ->orWhere('payment_method','momo')
-                            ->where('created_at','<',$thresholdDate)
-                            ->update([
-                                'status'=>'canceled',
-                                'updated_at' => Carbon::now()
-                            ]);
+        $cancelOrder = Order::whereHas('payment', function (Builder $query){
+            $query->where(function(Builder $q){
+                $q->where('method','VNPAY')
+                ->orWhere('method','momo');
+            });
+              
+        })
+                ->where('status','pending')
+                ->where('created_at','<',$thresholdDate)
+                ->update([
+                    'status'=>'canceled',
+                    'updated_at' => Carbon::now()
+                ]);
         $this->info("✅ Hoàn tất. Đã hủy thành công $cancelOrder.");
         return Command::SUCCESS;
     }

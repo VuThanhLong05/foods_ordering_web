@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Carbon\Carbon;
 use App\Models\Order;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 
 class ForceDeleteOrderAfterDays extends Command
 {
@@ -20,7 +21,7 @@ class ForceDeleteOrderAfterDays extends Command
      *
      * @var string
      */
-    protected $description = 'Force delete order after 30 days';
+    protected $description = 'Force delete order after deleted 30 days ';
 
     /**
      * Execute the console command.
@@ -28,10 +29,8 @@ class ForceDeleteOrderAfterDays extends Command
     public function handle()
     {
          $thresholdDate = Carbon::now()->subMinutes(30);
-        $this->info('Starting checking and delete finished order after 30 days ');
-        $deleteOrder = Order::where('status','finished')
-                            ->Where('payment_status',true)
-                            ->where('deleted_at','<',$thresholdDate)
+        $this->info('Starting checking and force delete finished order after 30 days ');
+       $deleteOrder = Order::where('deleted_at','<',$thresholdDate)
                             ->forceDelete();
         $this->info("✅ Hoàn tất. Đã xóa đơn hàng thành công $deleteOrder.");
         return Command::SUCCESS;

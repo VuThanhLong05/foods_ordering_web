@@ -10,16 +10,31 @@ use App\Models\FoodItem;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 
+
+use App\Jobs\SendInvoiceEmailJob;
+use Illuminate\Support\Facades\DB;
 use App\Http\Requests\OrderRequest;
+use App\Jobs\GenerateInvoicePdfJob;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OrderItemRequest;
-
+use App\Services\InvoiceService;
 class OrderController extends Controller
 {
+    protected $invoiceService;
+
+    // Sử dụng Dependency Injection để inject Service
+    public function __construct(InvoiceService $invoiceService)
+    {
+        $this->invoiceService = $invoiceService;
+    }
     public function index()
     {
         //
-        $orderItems = Order::with(['customer', 'payment'])->orderBy('created_at', 'desc')->where('deleted_at', null)->paginate(10);
+        $orderItems = Order::with(['customer', 'payment'])
+            ->orderBy('status', 'asc')
+            ->orderBy('created_at', 'desc')
+            ->where('deleted_at', null)
+            ->paginate(10);
         return view('admin.Orders.index', compact('orderItems'));
     }
 
@@ -46,16 +61,19 @@ class OrderController extends Controller
     public function update(OrderRequest $request, string $id)
     {
         $order = Order::with('payment')->findOrFail($id);
+        $this->authorize('update', $order);
         $order->update($request->validated());
+        $paymentMethod =  $request->input('payment_method');
+        $paymentStatus =  $request->input('payment_status');
         $paymentData = [
-            'method' => $request->input('payment_method'),
-            'status'=> $request->input('payment_status'),
+            'method' => $paymentMethod,
+            'status' => $paymentStatus,
         ];
 
         if ($order->payment) {
             $order->payment->update($paymentData);
         }
-
+        $this->invoiceService->sendInvoice($order);
         return redirect()->back()->with('message', 'Đơn hàng đã được cập nhật thành công.');
     }
 
@@ -63,12 +81,11 @@ class OrderController extends Controller
 
     public function updateItems(OrderItemRequest $request, string $id)
     {
-        
+
         // Lấy OrderItem và tải trước Order để dùng trong Model Hook (tối ưu hiệu suất)
         $orderItem = OrderItem::with('order', 'foodItem')->findOrFail($id);
         $newQuantity = $request->input('food-item-quantity');
         $foodItem_id = $request->input('food_item_id');
-
         $itemName = $orderItem->name;
 
         if ($newQuantity <= 0) {
@@ -119,6 +136,11 @@ class OrderController extends Controller
         ]);
 
         return redirect()->back()->with('message', "Đã thêm món '{$foodItem->name}' thành công.");
+    }
+    public function deleted()
+    {
+        $deletedOrder = Order::onlyTrashed()->orderBy('deleted_at', 'desc')->paginate(10);
+        return view('admin.Orders.deleted', compact('deletedOrder'));
     }
 
     public function getFoodItemsByCategory($category_id)

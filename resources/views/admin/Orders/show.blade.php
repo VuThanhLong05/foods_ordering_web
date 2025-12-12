@@ -3,8 +3,13 @@
 @section('title', 'Chỉnh Sửa Đơn Hàng ')
 
 @section('content')
-    <h2 class="mb-3">Chỉnh Sửa Đơn Hàng #{{ $order->id }}</h2>
-
+    
+    <div class="d-flex mb-1 justify-content-between">
+        <h2 class="">Chi tiết Đơn Hàng #{{ $order->id }}</h2>
+        <a href="{{ route('admin.order.index') }}" class="btn btn-secondary " style="height: fit-content;">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
     <div class="card shadow-sm">
         <div class="card-body">
                 <div class="row">
@@ -58,20 +63,28 @@
                           
                         </div>
 
-                        {{-- Phương thức thanh toán (ENUM) --}}
-                        <div class="mb-3">
-                            <label class="form-label">Phương thức thanh toán</label>
-                            @switch ($order->payment_method)
-                                    @case('cash')
-                                        <p class="form-control" >Tiền mặt</p>
-                                        @break
-                                    @case('momo')
-                                        <p  class="form-control">Momo</p>
-                                        @break
-                                    @case('vnpay')
-                                        <p  class="form-control">VNPAY</p>
-                                        @break
-                                @endswitch
+                        {{-- Phương thức thanh toán (ENUM) --}}                      
+                            
+                        
+                        <div class="mb-3 d-flex row">
+                            <div class="col-6">
+                                <label class="form-label ">Phương thức thanh toán</label>
+                                @switch ($order->payment->method)
+                                        @case('cash')
+                                            <p class="form-control" >Tiền mặt</p>
+                                            @break
+                                        @case('momo')
+                                            <p  class="form-control">Momo</p>
+                                            @break
+                                        @case('vnpay')
+                                            <p  class="form-control">VNPAY</p>
+                                            @break
+                                    @endswitch
+                            </div>
+                           <div class=" col-6">
+                                <label class="form-label">Trạng thái thanh toán</label>
+                                    <p  class="form-control">{{ $order->payment->status }}</p>
+                           </div>
                         </div>
 
                         {{-- Tiền tệ --}}

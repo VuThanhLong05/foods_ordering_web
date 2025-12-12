@@ -10,6 +10,6 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('cancel:orders-online-pay-expired')->everyMinute();
-Schedule::command('confirm:orders-with-online-payment_method')->everyMinute();
+// Schedule::command('confirm:orders-with-online-payment_method')->everyMinute();
 Schedule::command('app:delete-order-after-days')->everyMinute();
 Schedule::command('app:force-delete-order-after-days')->everyMinute();

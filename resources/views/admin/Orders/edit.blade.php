@@ -3,8 +3,12 @@
 @section('title', 'Chỉnh Sửa Đơn Hàng ')
 
 @section('content')
-    <h2 class="mb-3">Chỉnh Sửa Đơn Hàng #{{ $order->id }}</h2>
-
+    <div class="d-flex mb-1 justify-content-between">
+        <h2 class="">Chỉnh Sửa Đơn Hàng #{{ $order->id }}</h2>
+        <a href="{{ route('admin.order.index') }}" class="btn btn-secondary " style="height: fit-content;">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
     <div class="card shadow-sm">
         <div class="card-body">
 
@@ -73,7 +77,7 @@
                             @php
                                 $currentStatus = old('status', $order->status);
                             @endphp
-                            <select name="status" class="form-control" required>
+                            <select name="status" id="order-status" class="form-control" required>
                                 <option value="pending" {{ $currentStatus == 'pending' ? 'selected' : '' }}>Pending (Chờ xác
                                     nhận)</option>
                                 <option value="confirmed" {{ $currentStatus == 'confirmed' ? 'selected' : '' }}>Confirmed (Đã
@@ -95,12 +99,14 @@
                                 @php
                                     $currentPaymentMethod = old('payment_method', $order->payment->method);
                                 @endphp
+
                                 <select name="payment_method" class="form-control" required>
-                                    
+
                                     <option value="cash" {{ $currentPaymentMethod == true ? 'selected' : '' }}>Tiền mặt (Cash)
                                     </option>
                                     <option value="momo" {{ $currentPaymentMethod == 'momo' ? 'selected' : '' }}>Momo</option>
-                                    <option value="vnpay" {{ $currentPaymentMethod == 'vnpay' ? 'selected' : '' }}>Vnpay</option>
+                                    <option value="vnpay" {{ $currentPaymentMethod == 'vnpay' ? 'selected' : '' }}>Vnpay
+                                    </option>
                                 </select>
                                 @error('payment_method')
                                     <small class="text-danger">{{ $message }}</small>
@@ -111,10 +117,11 @@
                                 @php
                                     $currentPaymentStatus = old('payment_status', $order->payment->status);
                                 @endphp
-                                <select name="payment_status" class="form-control" required>
+                                <select name="payment_status" id="payment-status" class="form-control" required>
                                     <option value="1" {{ $currentPaymentStatus == true ? 'selected' : '' }}>Đã thanh toán
                                     </option>
-                                    <option value="0" {{ $currentPaymentStatus == false ? 'selected' : '' }}>Chưa thanh toán</option>
+                                    <option value="0" {{ $currentPaymentStatus == false ? 'selected' : '' }}>Chưa thanh toán
+                                    </option>
                                 </select>
                                 @error('payment_status')
                                     <small class="text-danger">{{ $message }}</small>
@@ -203,7 +210,8 @@
 
                                                     {{-- Input Số lượng (dùng class 'item-quantity') --}}
                                                     <input class="form-control text-center item-quantity rounded-4" type="number"
-                                                        name="food-item-quantity" min="0" data-original-quantity="{{ $orderItem->quantity }}"
+                                                        name="food-item-quantity" min="0"
+                                                        data-original-quantity="{{ $orderItem->quantity }}"
                                                         value="{{ $orderItem->quantity }}" style="max-width:50px;">
 
                                                     <input type="hidden" value="{{ $orderItem->food_item_id}}" name="food_item_id" />
@@ -255,7 +263,7 @@
                                 @error('Category')
                                     <span class="custom-error-text text-danger">{{ $message }}</span>
                                 @enderror
-                            </div> 
+                            </div>
                             <select id="Category" name="Category" data-original-category="" class="form-select" required>
                                 <option value="">-- Chọn danh mục --</option>
                                 @foreach ($categories as $Category)
@@ -287,8 +295,8 @@
                                     <span class="custom-error-text text-danger">{{ $message }}</span>
                                 @enderror
                             </div>
-                            <input type="number" name="food-item-quantity" id="food-item-quantity" class="form-control" disabled
-                                min="0" required>
+                            <input type="number" name="food-item-quantity" id="food-item-quantity" class="form-control"
+                                disabled min="0" required>
 
                         </div>
 
