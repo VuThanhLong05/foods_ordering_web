@@ -51,27 +51,27 @@
 
                             <div class="quantity-control">
 
-                                <form action="{{ route('client.cart.update', $item->id) }}" method="POST" style="display: inline;">
+                                {{-- <form action="{{ route('client.cart.update', $item->id) }}" method="POST" style="display: inline;">
                                     @csrf
-                                    @method('PUT')
-                                    <input type="hidden" name="quantity" value="{{ $item->quantity - 1 }}">
-                                    <button class="quantity-btn">
+                                    @method('PUT') --}}
+                                    {{-- <input type="hidden" name="quantity" value="{{ $item->quantity - 1 }}" data-item-id="{{ $item->id }}"> --}}
+                                    <button class="quantity-btn" id="minus-btn" data-item-id="{{ $item->id }}">
                                         <i class="fas fa-minus"></i>
                                     </button>
-                                </form>
+                                {{-- </form> --}}
 
                                 <span class="quantity-value">{{ $item->quantity }}</span>
 
-                                <form action="{{ route('client.cart.update', $item->id) }}" method="POST" style="display: inline;">
+                                {{-- <form action="{{ route('client.cart.update', $item->id) }}" method="POST" style="display: inline;">
                                     @csrf
-                                    @method('PUT')
-                                    <input type="hidden" name="quantity" value="{{ $item->quantity + 1 }}">
-                                    <button class="quantity-btn">
+                                    @method('PUT') --}}
+                                    {{-- <input type="hidden" name="quantity" value="{{ $item->quantity + 1 }}" data-item-id="{{ $item->id }}"> --}}
+                                    <button class="quantity-btn" id="plus-btn" data-item-id="{{ $item->id }}">
                                         <i class="fas fa-plus"></i>
                                     </button>
-                                </form>
+                                {{-- </form> --}}
 
-                                <span class="cart-item-price">
+                                <span class="cart-item-price" >
                                     {{ number_format($item->price * $item->quantity, 0, ',', '.') }}
                                     <span class="currency">đ</span>
                                 </span>
@@ -144,5 +144,6 @@
     const updateUrl = "{{ route('client.cart.update', ':id') }}";
     const deleteUrl = "{{ route('client.cart.delete', ':id') }}";
 </script> -->
-
+@push('scripts')
 <script src="{{ asset('assets/js/client/cart/cart.js') }}"></script>
+@endpush

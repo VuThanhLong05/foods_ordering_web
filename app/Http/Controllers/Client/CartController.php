@@ -26,28 +26,57 @@ class CartController extends Controller
 
     public function add(Request $request)
     {
-        $request->validate([
-            'food_item_id' => 'required|exists:food_items,id',
-            'quantity' => 'required|integer|min:1',
-        ]);
+        try {
+            $request->validate([
+                'food_item_id' => 'required|exists:food_items,id',
+                'quantity' => 'required|integer|min:1',
+            ]);
 
-        $cart = $this->cartService->getCart($request);
-        $this->cartService->addItem($cart, $request->food_item_id, $request->quantity);
+            $cart = $this->cartService->getCart($request);
+            $this->cartService->addItem($cart, $request->food_item_id, $request->quantity);
+            $cart->refresh();
 
-        return back()->with('success', 'Thêm vào giỏ hàng thành công');
+            return response()->json([
+                'success' => true,
+                'message' => 'Đã thêm sản phẩm vào giỏ hàng.',
+                'cart_item_total_count' => $cart->items()->sum('quantity'),
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.'
+            ], 500);
+        }
     }
 
     public function update(Request $request, $id)
     {
-        $item = CartItem::findOrFail($id);
+        try {
+            $item = CartItem::with('cart')->findOrFail($id);
+            $cart = $item->cart;
+            $quantity = max(1, (int)$request->quantity);
 
-        $quantity = max(1, (int)$request->quantity);
+            $item->update([
+                'quantity' => $quantity
+            ]);
+            $cart->refresh();
 
-        $item->update([
-            'quantity' => $quantity
-        ]);
+            $subtotal = $cart->items->sum(function ($cartItem) {
+                return $cartItem->price * $cartItem->quantity;
+            });
 
-        return back();
+            return response()->json([
+                'success' => true,
+                'message' => 'Cập nhật giỏ hàng thành công.',
+                'item_total_price' => $item->price * $item->quantity,
+                'cart_subtotal_amount' => $subtotal,
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Có lỗi xảy ra khi cập nhật giỏ hàng.'
+            ], 500);
+        }
     }
 
     public function delete($id)

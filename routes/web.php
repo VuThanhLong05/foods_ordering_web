@@ -120,6 +120,12 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
 Route::prefix('/')->name('client.')->group(function () {
 
     Route::get('/', [ClientController::class, 'home'])->name('home');
+    Route::prefix('menu')->name('menu.')->group(function () {
+        Route::get('/', [ClientController::class, 'getMenu'])->name('getMenu');
+    });
+    Route::get('/search', [ClientController::class, 'search'])->name('search');
+    Route::get('food-items/{slug}', [ClientController::class, 'detailFoodItem'])->name('detailFoodItem');
+
 
     Route::prefix('cart')->name('cart.')->group(function () {
         Route::get('/', [CartController::class, 'index'])->name('index');
@@ -141,10 +147,8 @@ Route::prefix('/')->name('client.')->group(function () {
         Route::post('/orders/{id}/reorder', [OrderClientController::class, 'reorder'])->name('reorder');
     });
 
-    Route::prefix('menu')->name('menu.')->group(function () {
-        Route::get('/', [ClientController::class, 'getMenu'])->name('getMenu');
-    });
-    Route::get('/{id}', [ClientController::class, 'detailFoodItem'])->name('detaiFoodItem');
+    
+   
 
 
     Route::get('/payment/vnpay/return', [PaymentController::class, 'vnpayReturn'])->name('payment.vnpay.return');

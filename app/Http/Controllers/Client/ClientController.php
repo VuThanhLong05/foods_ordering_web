@@ -70,12 +70,30 @@ class ClientController extends Controller
         return view('client.menu.index', compact('categoriesAll', 'categoriesFiltered'));
     }
 
-    public function detailFoodItem($id)
+    public function detailFoodItem($slug)
     {
-        $foodItem = FoodItem::findOrFail($id);
+        $foodItem = FoodItem::where('slug', $slug)->firstOrFail();
 
         $relatedItems = FoodItem::where('category_id', $foodItem->category_id)->where('id', '!=', $foodItem->id)->paginate(12);
         // dd($foodItem, $relatedItems);
         return view('client.detailFoodItem', compact('foodItem', 'relatedItems'));
+    }
+    public function search(Request $request)
+    {
+        $request->validate([
+            'query' => 'required|string|max:255',
+        ], [
+            'query.required' => 'Vui lòng nhập từ khóa tìm kiếm.',
+            'query.string' => 'Từ khóa tìm kiếm không hợp lệ.',
+            'query.max' => 'Từ khóa tìm kiếm không được vượt quá 255 ký tự.',
+        ]);
+
+        $query = $request->input('query');
+        
+        $foodItems = FoodItem::with('category')->where('name', 'LIKE', '%' . $query . '%')
+            ->orWhere('description', 'LIKE', '%' . $query . '%')
+            ->paginate(12);
+
+        return view('client.search.index', compact('foodItems', 'query'));
     }
 }

@@ -17,4 +17,8 @@ class CartItem extends Model
     {
         return $this->belongsTo(FoodItem::class);
     }
+    public function cart()
+    {
+        return $this->belongsTo(Cart::class);
+    }
 }

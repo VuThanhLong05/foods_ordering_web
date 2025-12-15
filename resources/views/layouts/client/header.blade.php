@@ -23,10 +23,10 @@
                     <span>FoodHub</span>
                 </a>
 
-                <div class="search-bar">
-                    <input type="text" placeholder="Tìm kiếm món ăn...">
-                    <button><i class="fas fa-search"></i></button>
-                </div>
+                <form action="{{ route('client.search') }}" method="GET" class="search-bar">
+                    <input type="text" name="query" placeholder="Tìm kiếm món ăn...">
+                    <button type="submit" class="btn-search"><i class="fas fa-search"></i></button>
+                </form>
 
                 <div class="nav-icons">
                     <!-- <a href="#" class="nav-icon">
@@ -35,7 +35,7 @@
                     </a> -->
                     <a href="{{route('client.cart.index')}}" class="nav-icon">
                         <i class="bi bi-basket2" title="Giỏ hàng"></i>
-                        <span class="badge1">{{ $cartCount }}</span>
+                        <span class="badge1" id="cart-badge-count">{{ $cartCount }}</span>
                         <!-- <span>Giỏ hàng</span> -->
                     </a>
                     @auth
@@ -119,3 +119,6 @@
         </div>
     </nav>
 </header>
+@push('scripts')
+<script src="{{ asset('assets/js/client/search/searchBar.js') }}"></script>
+@endpush

@@ -81,12 +81,11 @@
             @if($category->food_items->count() > 0)
             <section id="{{ Str::slug($category->name) }}" class="mb-5">
                 <h2 class="fw-bold mb-4 category-title">{{ strtoupper($category->name) }}</h2>
-
                 <div class="row g-4">
                     @foreach($category->food_items as $item)
                     <div class="col-lg-4 col-sm-6">
                         <div class="card product-card h-100 border-0 shadow-sm">
-                            <a href="{{ route('client.detaiFoodItem', $item->id) }}" class="text-decoration-none">
+                            <a href="{{ route('client.detailFoodItem', $item->slug) }}" class="text-decoration-none">
                                 <div class="product-image overflow-hidden position-relative">
                                     <img src="{{ asset('storage/' . $item->image_path) }}"
                                         alt="{{ $item->name }}"
@@ -101,7 +100,7 @@
                             </a>
 
                             <div class="card-body d-flex flex-column p-3">
-                                <a href="{{ route('client.detaiFoodItem', $item->id) }}" class="text-decoration-none">
+                                <a href="{{ route('client.detailFoodItem', $item->slug) }}" class="text-decoration-none">
                                     <h5 class="card-title product-name fw-semibold text-dark">{{ $item->name }}</h5>
                                 </a>
 
@@ -123,15 +122,15 @@
                                 @endif
 
                                 @if($item->status == 1)
-                                <form action="{{ route('client.cart.add') }}" method="POST" class="mt-auto">
-                                    @csrf
+                                {{-- <form action="{{ route('client.cart.add') }}" method="POST" class="mt-auto">
+                                    @csrf --}}
                                     <input type="hidden" name="food_item_id" value="{{ $item->id }}">
                                     <input type="hidden" name="quantity" value="1">
-                                    <button type="submit" class="btn btn-orange w-100 btn-add-cart">
+                                    <button type="button" class="btn btn-orange w-100 btn-add-cart" id="btn-add">
                                         <i class="bi bi-cart-plus me-1"></i>
                                         Thêm vào giỏ
                                     </button>
-                                </form>
+                                {{-- </form> --}}
                                 @else
                                 <button disabled class="btn btn-secondary w-100">
                                     Hết hàng
@@ -164,3 +163,6 @@
     </div>
 </div>
 @endsection
+@push('scripts')
+<script src="{{ asset('assets/js/client/menu/menu.js') }}"></script>
+@endpush

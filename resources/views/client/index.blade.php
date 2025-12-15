@@ -2,13 +2,12 @@
 
 @section('title', 'Trang chủ - FoodHub')
 
-<link rel="stylesheet" href="{{ asset('assets/css/client/home.css') }}">
+
 
 @section('content')
-
 <!-- Hero Slider -->
 @include('layouts.client.slider')
-
+<link rel="stylesheet" href="{{ asset('assets/css/client/home.css') }}">
 <!-- Categories Section -->
 <section class="category-section">
     <div class="container">
@@ -18,7 +17,7 @@
 
         <div class="category-grid">
             @foreach($categories as $category)
-            <a href="{{ route('client.menu.getMenu', ['category_id' => $category->id]) }}" class="category-card">
+            <a href="{{ route('client.menu.getMenu', ['category' => $category->slug]) }}" class="category-card">
                 @if($category->image)
                     <img src="{{ asset('storage/' . $category->image) }}"
                          alt="{{ $category->name }}"
@@ -64,7 +63,7 @@
                 <div class="product-slider-track" id="productTrack">
                     @foreach($products as $product)
                     <div class="product-card">
-                        <a href="{{ route('client.detaiFoodItem', $product->id) }}" class="text-decoration-none">
+                        <a href="{{ route('client.detailFoodItem', $product->slug) }}" class="text-decoration-none">
                             <div class="product-image-wrapper">
                                 @if($product->image_path)
                                     <img src="{{ asset('storage/' . $product->image_path) }}"
@@ -87,7 +86,7 @@
                         </a>
 
                         <div class="product-content">
-                            <a href="{{ route('client.detaiFoodItem', $product->id) }}" class="text-decoration-none">
+                            <a href="{{ route('client.detailFoodItem', $product->id) }}" class="text-decoration-none">
                                 <h3 class="product-name">{{ $product->name }}</h3>
                             </a>
                             <p class="product-description">{{ $product->description }}</p>
@@ -98,15 +97,15 @@
                                 </div>
 
                                 @if($product->status == 1)
-                                    <form action="{{ route('client.cart.add') }}" method="POST">
-                                        @csrf
+                                    {{-- <form action="{{ route('client.cart.add') }}" method="POST"> --}}
+                                        {{-- @csrf --}}
                                         <input type="hidden" name="food_item_id" value="{{ $product->id }}">
                                         <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" class="btn-add-cart">
+                                        <button type="button" class="btn-add-cart" id="btn-add">
                                             <i class="bi bi-cart-plus"></i>
                                             Thêm
                                         </button>
-                                    </form>
+                                    {{-- </form>     --}}
                                 @else
                                     <button disabled class="btn-add-cart btn-disabled">
                                         Hết hàng
@@ -126,5 +125,6 @@
     </div>
 </section>
 @endsection
-
+@push('scripts')
 <script src="{{ asset('assets/js/client/home.js') }}"></script>
+@endpush
