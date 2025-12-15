@@ -120,9 +120,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
 Route::prefix('/')->name('client.')->group(function () {
 
     Route::get('/', [ClientController::class, 'home'])->name('home');
-    Route::prefix('menu')->name('menu.')->group(function () {
-        Route::get('/', [ClientController::class, 'getMenu'])->name('getMenu');
-    });
+    Route::get('/menuFoodItem', [ClientController::class, 'getMenuFoodItem'])->name('menuFoodItem');
     Route::get('/search', [ClientController::class, 'search'])->name('search');
     Route::get('food-items/{slug}', [ClientController::class, 'detailFoodItem'])->name('detailFoodItem');
 
@@ -146,10 +144,6 @@ Route::prefix('/')->name('client.')->group(function () {
         Route::put('/orders/{id}/cancel', [OrderClientController::class, 'cancel'])->name('cancel');
         Route::post('/orders/{id}/reorder', [OrderClientController::class, 'reorder'])->name('reorder');
     });
-
-    
-   
-
 
     Route::get('/payment/vnpay/return', [PaymentController::class, 'vnpayReturn'])->name('payment.vnpay.return');
     Route::get('/payment/vnpay/{order}', [PaymentController::class, 'vnpay'])->name('payment.vnpay');

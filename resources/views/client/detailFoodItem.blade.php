@@ -120,7 +120,7 @@
         <div class="col">
             <div class="card h-100 food-card border-0 shadow-sm">
                 <div class="position-relative overflow-hidden" style="height: 160px;">
-                    <a href="{{ route('client.detaiFoodItem', $item->id) }}" class="text-decoration-none d-block h-100">
+                    <a href="{{ route('client.detailFoodItem', $item->slug) }}" class="text-decoration-none d-block h-100">
                         @if($item->image_path)
                         <img src="{{ asset('storage/' . $item->image_path) }}"
                             alt="{{ $item->name }}"
@@ -141,7 +141,7 @@
                     </span>
                     @endif
 
-                    <a href="{{ route('client.detaiFoodItem', $item->id) }}" class="text-decoration-none">
+                    <a href="{{ route('client.detailFoodItem', $item->slug) }}" class="text-decoration-none">
                         <h6 class="card-title text-dark mb-2 food-title small">
                             {{ $item->name }}
                         </h6>

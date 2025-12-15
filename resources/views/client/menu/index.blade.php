@@ -15,7 +15,7 @@
                             <i class="bi bi-funnel me-2"></i>Bộ lọc
                         </h5>
 
-                        <form action="{{ route('client.menu.getMenu') }}" method="GET" id="filterForm">
+                        <form action="{{ route('client.menuFoodItem') }}" method="GET" id="filterForm">
                             <div class="filter-section mb-4">
                                 <h6 class="fw-semibold mb-3">Danh mục</h6>
                                 <select name="category_id" class="form-select form-select-sm" id="categorySelect">
@@ -66,7 +66,7 @@
                                 <button type="submit" class="btn btn-sm btn-orange">
                                     <i class="bi bi-search me-2"></i>Áp dụng
                                 </button>
-                                <a href="{{ route('client.menu.getMenu') }}" class="btn btn-outline-secondary btn-sm">
+                                <a href="{{ route('client.menuFoodItem') }}" class="btn btn-outline-secondary btn-sm">
                                     <i class="bi bi-arrow-clockwise me-2"></i>Xóa bộ lọc
                                 </a>
                             </div>
@@ -151,7 +151,7 @@
                 <i class="bi bi-search display-1 text-muted"></i>
                 <h5 class="mt-3 text-muted">Không tìm thấy sản phẩm</h5>
                 <p class="text-secondary">Thử điều chỉnh bộ lọc để xem nhiều sản phẩm hơn</p>
-                <a href="{{ route('client.menu.getMenu') }}" class="btn btn-orange">Xem tất cả</a>
+                <a href="{{ route('client.menuFoodItem') }}" class="btn btn-orange">Xem tất cả</a>
             </div>
             @endif
 
