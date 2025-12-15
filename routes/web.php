@@ -120,9 +120,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
 Route::prefix('/')->name('client.')->group(function () {
 
     Route::get('/', [ClientController::class, 'home'])->name('home');
-    Route::prefix('menu')->name('menu.')->group(function () {
-        Route::get('/', [ClientController::class, 'getMenu'])->name('getMenu');
-    });
+    Route::get('/menuFoodItem', [ClientController::class, 'getMenuFoodItem'])->name('menuFoodItem');
     Route::get('/search', [ClientController::class, 'search'])->name('search');
     Route::get('food-items/{slug}', [ClientController::class, 'detailFoodItem'])->name('detailFoodItem');
 

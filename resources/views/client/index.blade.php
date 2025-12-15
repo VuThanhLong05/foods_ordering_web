@@ -17,7 +17,7 @@
 
         <div class="category-grid">
             @foreach($categories as $category)
-            <a href="{{ route('client.menu.getMenu', ['category' => $category->slug]) }}" class="category-card">
+            <a href="{{ route('client.menuFoodItem', ['category' => $category->slug]) }}" class="category-card">
                 @if($category->image)
                     <img src="{{ asset('storage/' . $category->image) }}"
                          alt="{{ $category->name }}"

@@ -78,8 +78,8 @@
 
                     <!-- Add to Cart Section -->
                     @if($foodItem->status == 1)
-                    <form action="{{ route('client.cart.add') }}" method="POST">
-                        @csrf
+                    {{-- <form action="{{ route('client.cart.add') }}" method="POST">
+                        @csrf --}}
                         <input type="hidden" name="food_item_id" value="{{ $foodItem->id }}">
 
                         <div class="mb-3">
@@ -96,11 +96,11 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="btn btn-orange w-100 d-flex align-items-center justify-content-center gap-2">
+                        <button type="button" id="btn-add" class="btn btn-orange w-100 d-flex align-items-center justify-content-center gap-2">
                             <i class="bi bi-cart-plus"></i>
                             Thêm vào giỏ hàng
                         </button>
-                    </form>
+                    {{-- </form> --}}
                     @endif
                 </div>
             </div>
@@ -120,7 +120,7 @@
         <div class="col">
             <div class="card h-100 food-card border-0 shadow-sm">
                 <div class="position-relative overflow-hidden" style="height: 160px;">
-                    <a href="{{ route('client.detaiFoodItem', $item->id) }}" class="text-decoration-none d-block h-100">
+                    <a href="{{ route('client.detailFoodItem', $item->slug) }}" class="text-decoration-none d-block h-100">
                         @if($item->image_path)
                         <img src="{{ asset('storage/' . $item->image_path) }}"
                             alt="{{ $item->name }}"
@@ -141,7 +141,7 @@
                     </span>
                     @endif
 
-                    <a href="{{ route('client.detaiFoodItem', $item->id) }}" class="text-decoration-none">
+                    <a href="{{ route('client.detailFoodItem', $item->slug) }}" class="text-decoration-none">
                         <h6 class="card-title text-dark mb-2 food-title small">
                             {{ $item->name }}
                         </h6>
@@ -160,15 +160,15 @@
                     </div>
 
                     @if($item->status == 1)
-                    <form action="{{ route('client.cart.add') }}" method="POST" class="mt-auto">
-                        @csrf
+                    {{-- <form action="{{ route('client.cart.add') }}" method="POST" class="mt-auto">
+                        @csrf --}}
                         <input type="hidden" name="food_item_id" value="{{ $item->id }}">
                         <input type="hidden" name="quantity" value="1">
-                        <button type="submit" class="btn btn-orange btn-sm w-100 d-flex align-items-center justify-content-center gap-1 add-to-cart-btn">
+                        <button type="button" id="btn-add" class="btn btn-orange btn-sm w-100 d-flex align-items-center justify-content-center gap-1 add-to-cart-btn">
                             <i class="bi bi-cart-plus"></i>
                             <small>Thêm</small>
                         </button>
-                    </form>
+                    {{-- </form> --}}
                     @else
                     <button disabled class="btn btn-secondary btn-sm w-100 mt-auto">
                         <small>Hết hàng</small>
@@ -207,5 +207,5 @@
 
 @endsection
 @push('scripts')
-
+    <script src="{{ asset('assets/js/client/detailFoodItem/detail.js') }}"></script>
 @endpush

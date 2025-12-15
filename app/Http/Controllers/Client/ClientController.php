@@ -16,7 +16,7 @@ class ClientController extends Controller
         return view('client.index', compact('categories', 'products'));
     }
 
-    public function getMenu(Request $request)
+    public function getMenuFoodItem(Request $request)
     {
         $request->validate([
             'min_price' => 'nullable|integer|min:0',
@@ -89,7 +89,7 @@ class ClientController extends Controller
         ]);
 
         $query = $request->input('query');
-        
+
         $foodItems = FoodItem::with('category')->where('name', 'LIKE', '%' . $query . '%')
             ->orWhere('description', 'LIKE', '%' . $query . '%')
             ->paginate(12);
