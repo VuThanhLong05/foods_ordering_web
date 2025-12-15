@@ -147,10 +147,6 @@ Route::prefix('/')->name('client.')->group(function () {
         Route::post('/orders/{id}/reorder', [OrderClientController::class, 'reorder'])->name('reorder');
     });
 
-    
-   
-
-
     Route::get('/payment/vnpay/return', [PaymentController::class, 'vnpayReturn'])->name('payment.vnpay.return');
     Route::get('/payment/vnpay/{order}', [PaymentController::class, 'vnpay'])->name('payment.vnpay');
 });
