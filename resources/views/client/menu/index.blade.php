@@ -77,6 +77,10 @@
         </div>
 
         <div class="col-lg-9 col-md-8">
+            @if(request('query'))
+            <h1 class="w-bold mb-4 category-title">Kết quả tìm kiếm: {{ request('query') }}</h1>
+            @endif
+            
             @foreach($categoriesFiltered as $category)
             @if($category->food_items->count() > 0)
             <section id="{{ Str::slug($category->name) }}" class="mb-5">

@@ -17,13 +17,13 @@
     <!-- Main Header -->
     <div class="header-main">
         <div class="container">
-            <nav class="nav-container">
+            <nav class="nav-container position-relative">
                 <a href="{{ route('client.home') }}" class="logo">
                     <i class="fas fa-utensils"></i>
                     <span>FoodHub</span>
                 </a>
 
-                <form action="{{ route('client.search') }}" method="GET" class="search-bar">
+                <form action="{{ route('client.menuFoodItem') }}" method="GET" class="search-bar">
                     <input type="text" name="query" placeholder="Tìm kiếm món ăn...">
                     <button type="submit" class="btn-search"><i class="fas fa-search"></i></button>
                 </form>
@@ -39,68 +39,79 @@
                         <!-- <span>Giỏ hàng</span> -->
                     </a>
                     @auth
-                    <ul class="navbar-nav">
-                        <li class="nav-item dropdown">
-                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-user-circle"></i>
-                                <span class="d-none d-sm-inline">{{ Auth::user()->name }}</span>
-                            </a>
+                        <ul class="navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                    <i class="fas fa-user-circle"></i>
+                                    <span class="d-none d-sm-inline">{{ Auth::user()->name }}</span>
+                                </a>
 
-                            <ul class="dropdown-menu dropdown-menu-end">
+                                <ul class="dropdown-menu dropdown-menu-end">
 
-                                @if (Auth::user()->role == 'admin' || Auth::user()->role == 'owner')
-                                <li>
-                                    <a class="dropdown-item" href="{{ route('admin.dashboard') }}">
-                                        <i class="fas fa-tachometer-alt me-2"></i> Trang Quản Trị
-                                    </a>
-                                </li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                @endif
+                                    @if (Auth::user()->role == 'admin' || Auth::user()->role == 'owner')
+                                        <li>
+                                            <a class="dropdown-item" href="{{ route('admin.dashboard') }}">
+                                                <i class="fas fa-tachometer-alt me-2"></i> Trang Quản Trị
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                    @endif
 
-                                <li>
-                                    <a class="dropdown-item" href="#">
-                                        <i class="fas fa-id-badge me-2"></i> Hồ Sơ Cá Nhân
-                                    </a>
-                                </li>
+                                    <li>
+                                        <a class="dropdown-item" href="#">
+                                            <i class="fas fa-id-badge me-2"></i> Hồ Sơ Cá Nhân
+                                        </a>
+                                    </li>
 
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
 
-                                <li>
-                                    <a class="dropdown-item" href="{{route('client.order.index')}}">
-                                        <i class="fas fa-clipboard-list me-2"></i> Lịch sử đặt
-                                    </a>
-                                </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{route('client.order.index')}}">
+                                            <i class="fas fa-clipboard-list me-2"></i> Lịch sử đặt
+                                        </a>
+                                    </li>
 
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
 
-                                <li>
-                                    <form method="POST" action="{{ route('logout') }}">
-                                        @csrf
-                                        <button type="submit" class="dropdown-item">
-                                            <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
-                                        </button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </li>
-                    </ul>
+                                    <li>
+                                        <form method="POST" action="{{ route('logout') }}">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
                     @else
-                    <a href="{{ route('login') }}" class="btn btn-primary">
-                        <i class="fas fa-sign-in-alt"></i>
-                        Đăng nhập
-                    </a>
+                        <a href="{{ route('login') }}" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Đăng nhập
+                        </a>
                     @endauth
                 </div>
 
                 <button class="mobile-menu-btn">
                     <i class="fas fa-bars"></i>
                 </button>
+                {{-- Flash Messages --}}
+                {{-- @if(session('message')) --}}
+                <div class=" position-absolute " role="alert" id="flash-message-container">
+                    <span id="flash-message"></span>
+                    {{-- {{ session('message') }} --}}
+                    {{-- Thông báo đẹp quá đi thôi! --}}
+                    {{-- <button type="button" class="btn-close" style="" data-bs-dismiss="alert"
+                        aria-label="Close"></button> --}}
+                </div>
+                {{-- @endif --}}
             </nav>
         </div>
     </div>
@@ -120,5 +131,5 @@
     </nav>
 </header>
 @push('scripts')
-<script src="{{ asset('assets/js/client/search/searchBar.js') }}"></script>
+    <script src="{{ asset('assets/js/client/search/searchBar.js') }}"></script>
 @endpush

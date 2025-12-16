@@ -8,7 +8,6 @@
 
     <form method="POST" action="{{ route('client.checkout.store') }}">
         @csrf
-
         <div class="row g-4">
             <div class="col-md-7">
                 <div class="card">
@@ -94,7 +93,14 @@
                             <label class="form-label fw-semibold">
                                 Mã giảm giá
                             </label>
-                            <input type="text" name="promotion_code" class="form-control @error('promotion_code') is-invalid @enderror" placeholder="Nhập mã giảm giá" value="{{ old('promotion_code') }}">
+                            <div class="d-flex gap-2">
+                                <input type="text" id="promotion_code" name="promotion_code" class="form-control @error('promotion_code') is-invalid @enderror" placeholder="Nhập mã giảm giá" value="{{ old('promotion_code') }}">
+                                <button type="button" class="btn w-50 btn-sm" style="background-color:#ff6b35 !important; color:white !important;" id="apply-promotion-btn" hidden >
+                                    Áp dụng
+                                </button>
+                            </div>
+                            <span class=" text-success" id="promotion-success"></span>
+                            <span class=" text-danger" id="promotion-error"></span>
                             @error('promotion_code')
                             <small class="text-danger">{{ $message }}</small>
                             @enderror
@@ -126,7 +132,7 @@
 
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <span class="fw-bold fs-10">Giảm giá</span>
-                            <span class="fw-bold fs-10 text-success-emphasis">
+                            <span class="fw-bold fs-10 text-success-emphasis" id="discount">
                                - {{ number_format($subtotal, 0, ',', '.') }} VNĐ
                             </span>
                         </div>
@@ -134,7 +140,7 @@
                         <hr>
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <span class="fw-bold fs-5">Tổng thanh toán</span>
-                            <span class="fw-bold fs-5 text-danger">
+                            <span class="fw-bold fs-5 text-danger" id="total">
                                 {{ number_format($subtotal, 0, ',', '.') }} VNĐ
                             </span>
                         </div>
@@ -149,3 +155,6 @@
     </form>
 </div>
 @endsection
+@push('scripts')
+<script src="{{ asset('assets/js/client/checkout/checkout.js') }}"></script>
+@endpush
