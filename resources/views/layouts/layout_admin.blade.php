@@ -13,10 +13,13 @@
 
     {{-- Custom admin CSS --}}
     <link rel="stylesheet" href="{{ asset('assets/css/admin/layout.css') }}">
+
+    @vite(['resources/js/app.js'])
+
 </head>
 
-<body>
-    <div class="admin-wrapper d-flex">
+<body data-order-id="{{ $order->id ?? '' }}">
+    <div class="admin-wrapper d-flex" id="toast-container">
 
         {{-- Sidebar --}}
         @include('layouts.admin.sidebar')
@@ -51,7 +54,7 @@
 
     {{-- Custom JS --}}
     <script src="{{ asset('assets/js/admin/layout.js') }}"></script>
-    @stack('scripts') 
+    @stack('scripts')
 </body>
 
 </html>

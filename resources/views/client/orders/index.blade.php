@@ -28,14 +28,14 @@
                     </thead>
                     <tbody>
                         @foreach ($orders as $order)
-                        <tr class="align-middle text-center">
+                        <tr class="align-middle text-center" data-order-id="{{ $order->id }}">
                             <th scope="row" class="fw-bold text-primary"><a href="{{route('client.order.show', $order->id)}}">#{{ $order->code_order }}</a></th>
                             <td>
                                 <div>{{ date('d/m/Y', strtotime($order->placed_at)) }}</div>
                                 <small class="text-muted">{{ date('H:i', strtotime($order->placed_at)) }}</small>
                             </td>
                             <td class="text-center fw-bold">{{ number_format($order->total, 0, ',', '.') }} VNĐ</td>
-                            <td class="text-center">
+                            <td class="text-center order-status">
                                 @switch ($order->status)
                                 @case('pending')
                                 <span class="badge bg-warning px-3 py-2">
@@ -92,7 +92,7 @@
                                 </span>
                                 @endif
                             </td>
-                            <td class="text-center">
+                            <td class="text-center order-actions">
                                 <a title="Chi tiết"
                                     href="{{ route('client.order.show', $order->id) }}"
                                     class="btn btn-outline-primary btn-sm">

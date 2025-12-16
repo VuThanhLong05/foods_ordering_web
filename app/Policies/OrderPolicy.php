@@ -8,12 +8,12 @@ use Illuminate\Auth\Access\Response;
 
 class OrderPolicy
 {
-    /**
+    /** 
      * Determine whether the user can view any models.
      */
     public function before(User $user, string $ability)
     {
-        if ($user->role == 'owner') {
+        if ($user->role == 'owner' || $user->role == 'admin') {
             return true; // Bỏ qua tất cả các kiểm tra khác nếu là super-admin
         }
     }

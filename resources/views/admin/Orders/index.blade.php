@@ -9,7 +9,7 @@
         <a title="Đơn hàng đã xóa" href="{{ route('admin.order.deleted') }}" class="btn btn-primary">
                 <i class="bi bi-trash"></i>
             </a>
-        
+
     </div>
 
 
@@ -31,7 +31,7 @@
                 </thead>
                 <tbody>
                     @foreach ($orderItems as $orderItem)
-                        <tr class="align-middle">
+                        <tr class="align-middle" data-order-id="{{ $orderItem->id }}">
                             <th scope="row">#{{$orderItems->firstItem() + $loop->index }}</th>
                             <td class="text-center">{{ $orderItem->id }}</td>
                             <td class="text-center">{{ $orderItem->customer->name }}</td>
@@ -46,8 +46,8 @@
                                         <img src="https://kiwaco.vn/Uploads/thanh-toan-tien-nuoc-qua-kenh-thanh-toan-momo.png" style="width:80px;color:transparent" alt="MoMo">
                                         @break
                                     @case('vnpay')
-                                        <img alt="Cổng thanh toán VNPAY" 
-                                            sizes="100vw" 
+                                        <img alt="Cổng thanh toán VNPAY"
+                                            sizes="100vw"
                                             srcset="https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 640w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 750w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 828w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 1080w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 1200w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 1920w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 2048w, https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png 3840w" src="https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png" decoding="async" data-nimg="fill" class="brand-item_logo" loading="lazy" style="width:100px;color:transparent">
                                         @break
                                 @endswitch

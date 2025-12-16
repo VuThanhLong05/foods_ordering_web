@@ -12,23 +12,30 @@ use Illuminate\Support\Str;
 
 class CartService
 {
+    private static $cacheGuestId = null;
+    
     private function getGuestCustomerId(Request $request)
     {
-        if ($request->cookie('guest_customer')) {
-            $customer = Customer::where('guest_cookie', $request->cookie('guest_customer'))->first();
-            if ($customer) return $customer->id;
+        if(self::$cacheGuestId){
+            return self::$cacheGuestId;
+        }
+        if ($request->cookie('guest_cookie')) {
+            $customer = Customer::where('guest_cookie', $request->cookie('guest_cookie'))->first();
+            if ($customer) {
+                self::$cacheGuestId = $customer->id;
+                return $customer->id;
+            }
         }
 
-        $cookie = Str::uuid()->toString();
-
-        $customer = Customer::create([
-            'guest_cookie' => $cookie
-        ]);
-
-        cookie()->queue('guest_customer', $cookie, 60 * 24 * 30);
-
-        return $customer->id;
-    }
+    $cookie = Str::uuid()->toString();
+    $customer = Customer::create([
+        'guest_cookie' => $cookie
+    ]);
+    $request->cookies->set('guest_cookie', $cookie);
+    cookie()->queue('guest_cookie', $cookie, 60 * 24 * 30);
+    self::$cacheGuestId = $customer->id;
+    return $customer->id;
+}
 
     public function getCart(Request $request)
     {

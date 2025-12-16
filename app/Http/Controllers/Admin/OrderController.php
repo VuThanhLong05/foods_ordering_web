@@ -2,22 +2,25 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\Order;
-use App\Models\Payment;
+use App\Events\OrderStatusUpdated;
+use App\Events\OrderUpdated;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\OrderItemRequest;
+use App\Http\Requests\OrderRequest;
+use App\Jobs\GenerateInvoicePdfJob;
+use App\Jobs\SendInvoiceEmailJob;
+
+
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\FoodItem;
+use App\Models\Order;
 use App\Models\OrderItem;
-use Illuminate\Http\Request;
-
-
-use App\Jobs\SendInvoiceEmailJob;
-use Illuminate\Support\Facades\DB;
-use App\Http\Requests\OrderRequest;
-use App\Jobs\GenerateInvoicePdfJob;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\OrderItemRequest;
+use App\Models\Payment;
 use App\Services\InvoiceService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
 class OrderController extends Controller
 {
     protected $invoiceService;
@@ -73,6 +76,9 @@ class OrderController extends Controller
         if ($order->payment) {
             $order->payment->update($paymentData);
         }
+
+        broadcast(new OrderStatusUpdated($order));
+
         $this->invoiceService->sendInvoice($order);
         return redirect()->back()->with('message', 'Đơn hàng đã được cập nhật thành công.');
     }

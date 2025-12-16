@@ -3,7 +3,7 @@
 @section('title', 'Chỉnh Sửa Đơn Hàng ')
 
 @section('content')
-    
+
     <div class="d-flex mb-1 justify-content-between">
         <h2 class="">Chi tiết Đơn Hàng #{{ $order->id }}</h2>
         <a href="{{ route('admin.order.index') }}" class="btn btn-secondary " style="height: fit-content;">
@@ -22,7 +22,7 @@
                             <p class="form-control">
                                 {{ $order->customer->name . ' - ' . $order->customer->email}}
                             </p>
-                        
+
                         </div>
 
                         {{-- Khóa ngoại: promotion_id --}}
@@ -31,7 +31,7 @@
                             <p class="form-control">
                                 {{ isset($order->promotion->name) ? $order->promotion->name . ' - ' . $order->promotion->code : 'Không áp mã giảm giá' }}
                             </p>
-                           
+
                         </div>
 
                         {{-- Thông tin thời gian & ghi chú --}}
@@ -39,7 +39,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Thời gian lấy hàng (Pickup Time)</label>
                                 {{-- Định dạng datetime-local cần định dạng lại output của timestamp --}}
-                               
+
                                 <p class="form-control">{{$order->pickup_time ? \Carbon\Carbon::parse($order->pickup_time)->format('Y-m-d\TH:i') : 'Lấy tại chỗ' }}</p>
 
                             </div>
@@ -47,7 +47,7 @@
                                 <label class="form-label">Ghi chú</label>
                                 <textarea name="note" class="form-control"
                                     rows="4" disabled>{{ old('note', $order->note) }}</textarea>
-                           
+
                             </div>
                         </div>
                     </div>
@@ -58,14 +58,14 @@
                         {{-- Trạng thái (ENUM) --}}
                         <div class="mb-3">
                             <label class="form-label">Trạng thái đơn hàng</label>
-                           <p class="form-control">{{ $order->status }}</p>
-                            
-                          
+                           <p class="form-control" id="order-status">{{ $order->status }}</p>
+
+
                         </div>
 
-                        {{-- Phương thức thanh toán (ENUM) --}}                      
-                            
-                        
+                        {{-- Phương thức thanh toán (ENUM) --}}
+
+
                         <div class="mb-3 d-flex row">
                             <div class="col-6">
                                 <label class="form-label ">Phương thức thanh toán</label>
@@ -83,7 +83,7 @@
                             </div>
                            <div class=" col-6">
                                 <label class="form-label">Trạng thái thanh toán</label>
-                                    <p  class="form-control">{{ $order->payment->status }}</p>
+                                    <p  class="form-control" id="payment-status">{{ $order->payment->status }}</p>
                            </div>
                         </div>
 
@@ -102,11 +102,11 @@
 
                         <div class="mb-3">
                             <label class="form-label">Tổng cộng (Total)</label>
-                            <p class="form-control">{{  number_format($order?->total ?? 0, 0, ',', '.') }} VND </p>
+                            <p class="form-control" id="order-total">{{  number_format($order?->total ?? 0, 0, ',', '.') }} VND </p>
 
                         </div>
                     </div>
-                </div> 
+                </div>
         </div>
     </div>
 
@@ -148,7 +148,7 @@
                                         </div>
                                     </td>
                                     <td><strong>{{ number_format($orderItem->total, 0, ',', '.') }} VND</strong></td>
-                                 
+
                                 </tr>
                             @endif
                         @endforeach

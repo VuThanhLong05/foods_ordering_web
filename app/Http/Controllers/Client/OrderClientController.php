@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Events\OrderStatusUpdated;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -105,6 +106,8 @@ class OrderClientController extends Controller
         // Cập nhật trạng thái
         $order->status = 'canceled';
         $order->save();
+
+        broadcast(new OrderStatusUpdated($order));
 
         return redirect()->back()->with('success', 'Hủy đơn hàng thành công!');
     }
