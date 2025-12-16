@@ -97,32 +97,12 @@ document.querySelector('.search-bar button')?.addEventListener('click', function
     }
 });
 
-// Add to cart functionality
-// document.querySelectorAll('.btn-add-cart').forEach(btn => {
-//     btn.addEventListener('click', function(e) {
-//         e.preventDefault();
-//         const productCard = this.closest('.product-card');
-//         const productName = productCard.querySelector('.product-name').textContent;
 
-//         // Animation
-//         this.innerHTML = '<i class="fas fa-check"></i> Đã thêm';
-//         this.style.background = 'var(--success)';
-//         this.style.color = 'white';
-//         this.style.borderColor = 'var(--success)';
-
-//         setTimeout(() => {
-//             this.innerHTML = 'Thêm';
-//             this.style.background = '';
-//             this.style.color = '';
-//             this.style.borderColor = '';
-//         }, 2000);
-
-//         console.log('Added to cart:', productName);
-//     });
-// });
 
 
 document.addEventListener("DOMContentLoaded", function () {
+    const flashMessage = document.getElementById("flash-message");
+
     const addButtons = document.querySelectorAll("#btn-add");
     const badgeCartCount = document.getElementById("cart-badge-count");
     addButtons.forEach(async function (button) {
@@ -143,14 +123,38 @@ document.addEventListener("DOMContentLoaded", function () {
             });
             const data = await res.json();
             if (data.success) {
-                alert('Thêm vào giỏ hàng thành công!');
+                // alert('Thêm vào giỏ hàng thành công!');
                 badgeCartCount.textContent = data.cart_item_total_count;
+                showMessage(data.message, 'success');
             } else {
+                showMessage(data.message, 'failure');
                 alert('Thêm vào giỏ hàng thất bại!');
             }
             // badgeCartCount.textContent = data.cart_item_total_count;
+
             console.log(data);
         });
     });
 
 });
+function showMessage(message, type) {
+    const flashMessage = document.getElementById("flash-message-container");
+    flashMessage.textContent = message;
+    flashMessage.classList.remove("show");
+    console.log(type);
+    setTimeout(() => {
+        flashMessage.classList.add("show");
+    }, 10);
+    if (type == 'success') {
+        flashMessage.style.backgroundColor = 'var(--primary)';
+    } else {
+        flashMessage.style.backgroundColor = 'var(--danger)';
+    }
+    setTimeout(() => {
+       flashMessage.classList.remove("show");
+    }, 3000);
+    setTimeout(() => {
+        flashMessage.style.display = 'none';
+    }, 3500);
+
+}

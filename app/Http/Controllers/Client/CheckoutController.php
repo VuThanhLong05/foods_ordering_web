@@ -54,9 +54,9 @@ class CheckoutController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'phone' => 'required|string|max:20',
+            'name' => 'nullable|string|max:255',
+            'email' => 'nullable|email|max:255',
+            'phone' => 'nullable|string|max:20',
 
             'payment_method' => 'required|in:cash,vnpay,momo',
 
@@ -81,10 +81,12 @@ class CheckoutController extends Controller
             $customer = Customer::updateOrCreate(
                 [
                     'email' => $validated['email'],
+                    
                 ],
                 [
-                    'name' => $validated['name'],
-                    'phone' => $validated['phone'],
+                    'name' => $validated['name'] ?? 'Khách vãng lai',
+                    'email' => $validated['email'] ?? null,
+                    'phone' => $validated['phone'] ?? null,
                     'guest_cookie' => $request->cookie('guest_cookie'),
                 ]
             );
@@ -211,7 +213,6 @@ class CheckoutController extends Controller
             DB::commit();
 
             if ($validated['payment_method'] === 'vnpay') {
-                // dd($validated['payment_method']);.
                 return redirect()->route('client.payment.vnpay', $order->id);
             }
 
@@ -228,6 +229,125 @@ class CheckoutController extends Controller
         } catch (\Throwable $e) {
             DB::rollBack();
             return back()->with('error', 'Có lỗi xảy ra');
+        }
+    }
+    public function promotionCodeCheck(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'nullable|string|max:255',
+            'email' => 'nullable|email|max:255',
+            'phone' => 'nullable|string|max:20',
+            'payment_method' => 'nullable|in:cash,vnpay,momo',
+            'promotion_code' => 'nullable|string|max:50',
+            'pickup_time' => 'nullable|date',
+            'note' => 'nullable|string|max:500',
+        ]);
+        try {
+            $validated = $request->validate([
+                'promotion_code' => 'required|string|max:50',
+            ]);
+
+            $cart = $this->cartService->getCart($request);
+            $items = $cart->items()->with('foodItem')->get();
+
+            if ($items->isEmpty()) {
+                return response()->json([
+                    'valid' => false,
+                    'message' => 'Giỏ hàng của bạn đang trống',
+                ]);
+            }
+            $customer = Customer::where(
+                'guest_cookie' , $request->cookie('guest_cookie'),
+            )->first();
+            $subtotal = $items->sum(
+                fn($item) =>
+                $item->price * $item->quantity
+            );
+
+            $promotion = Promotion::where('code', $request->promotion_code)
+                ->where('active', true)
+                ->where(function ($q) {
+                    $q->whereNull('starts_at')
+                        ->orWhere('starts_at', '<=', now());
+                })
+                ->where(function ($q) {
+                    $q->whereNull('ends_at')
+                        ->orWhere('ends_at', '>=', now());
+                })
+                ->lockForUpdate()
+                ->first();
+
+            if (!$promotion) {
+                return response()->json([
+                    'valid' => false,
+                    'message' => 'Mã giảm giá không hợp lệ hoặc đã hết hạn',
+                ]);
+            }
+
+            if ($subtotal < $promotion->min_order_amount) {
+                return response()->json([
+                    'valid' => false,
+                    'message' => 'Đơn hàng chưa đạt giá trị tối thiểu để áp mã',
+                ]);
+            }
+            if (
+                $promotion->usage_limit !== null &&
+                $promotion->used_count >= $promotion->usage_limit
+            ) {
+                return response()->json([
+                    'valid' => false,
+                    'message' => 'Mã giảm giá đã hết lượt sử dụng',
+                ]);
+            }
+
+            if ($promotion->usage_limit_per_user !== null) {
+
+                $usedCountByUser = Order::where('promotion_id', $promotion->id)
+                    ->where('status', '!=', 'canceled')
+                    ->where(function ($q) use ($customer) {
+                        if (Auth::check()) {
+                            $q->where('user_id', Auth::id());
+                        } else {
+                            $q->where('customer_id', $customer->id);
+                        }
+                    })
+                    ->count();
+
+                if ($usedCountByUser >= $promotion->usage_limit_per_user) {
+                     return response()->json([
+                    'valid' => false,
+                    'message' => 'Bạn đã sử dụng mã giảm giá này quá số lần cho phép',
+                ]);
+                }
+            }
+
+            if ($promotion->type === 'percent') {
+                $discount = $subtotal * ($promotion->value / 100);
+
+                if ($promotion->max_discount_amount !== null) {
+                    $discount = min($discount, $promotion->max_discount_amount);
+                }
+            } else {
+                $discount = min($promotion->value, $subtotal);
+            }
+
+            return response()->json([
+                'valid' => true,
+                'message' => 'Mã giảm giá hợp lệ',
+                'promotion' => [
+                    'id' => $promotion->id,
+                    'code' => $promotion->code,
+                    'type' => $promotion->type,
+                    'discount' => $discount,
+                    'total' => $subtotal - $discount
+                    
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'Có lỗi xảy ra khi kiểm tra mã giảm giá',
+            ]);
         }
     }
 }

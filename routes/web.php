@@ -124,7 +124,6 @@ Route::prefix('/')->name('client.')->group(function () {
     Route::get('/search', [ClientController::class, 'search'])->name('search');
     Route::get('food-items/{slug}', [ClientController::class, 'detailFoodItem'])->name('detailFoodItem');
 
-
     Route::prefix('cart')->name('cart.')->group(function () {
         Route::get('/', [CartController::class, 'index'])->name('index');
         Route::post('/add', [CartController::class, 'add'])->name('add');
@@ -135,6 +134,7 @@ Route::prefix('/')->name('client.')->group(function () {
 
     Route::prefix('checkout')->name('checkout.')->group(function () {
         Route::get('/', [CheckoutController::class, 'index'])->name('index');
+        Route::post('/promotion-code-check', [CheckoutController::class, 'promotionCodeCheck'])->name('promotionCodeCheck');
         Route::post('/store', [CheckoutController::class, 'store'])->name('store');
     });
 

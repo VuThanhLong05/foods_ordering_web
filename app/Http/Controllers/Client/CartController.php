@@ -34,13 +34,12 @@ class CartController extends Controller
 
             $cart = $this->cartService->getCart($request);
             $this->cartService->addItem($cart, $request->food_item_id, $request->quantity);
-            $cart->refresh();
-
             return response()->json([
                 'success' => true,
                 'message' => 'Đã thêm sản phẩm vào giỏ hàng.',
                 'cart_item_total_count' => $cart->items()->sum('quantity'),
             ], 200);
+            
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

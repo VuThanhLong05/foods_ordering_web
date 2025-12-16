@@ -22,7 +22,7 @@
     {{-- Icon --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
-    {{-- Custom clinet CSS --}}
+    {{-- Custom client CSS --}}
     <link rel="stylesheet" href="{{ asset('assets/css/client/layout.css') }}">
 </head>
 
@@ -33,6 +33,9 @@
 
     <!-- Main Content -->
     <main class="main-content">
+
+
+
         @yield('content')
     </main>
 
