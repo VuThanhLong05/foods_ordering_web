@@ -84,14 +84,15 @@ body {
 }
 #flash-message-container {
     position: fixed;
+    display: none;
     text-align: center;
     align-content: center;
-    padding: 15px 25px;
+    padding: 10px 20px;
     opacity: 0;
-    transform: translateX(150%);
-    transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+    transform: translateX(100%);
+    transition: opacity 0.35s ease-in-out, transform 0.35s ease-in-out;
     overflow: hidden;
-    right: -250px;
+    right: -170px;
     border-radius: 10px;
     color: var(--light);
 }
@@ -128,6 +129,104 @@ body {
     flex: 1;
     max-width: 500px;
     position: relative;
+}
+/* LIVE SEARCH */
+.live-search-results {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 5px); /* Khoảng cách nhỏ với thanh search */
+    width: 100%; /* Theo chiều rộng của form cha */
+    min-width: 430px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    z-index: 1000;
+    display: none;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+
+    li {
+        list-style: none;
+        transition: all 0.2s ease;
+        border-bottom: 1px solid #f1f1f1;
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        &:hover {
+            background-color: #f8f9fa;
+            transform: translateX(5px); /* Hiệu ứng dịch chuyển nhẹ khi hover */
+        }
+    }
+
+    a {
+        display: flex;
+        padding: 12px 15px;
+        text-decoration: none;
+        color: #333;
+        align-items: center;
+    }
+}
+
+/* Tối ưu phần hiển thị thông tin */
+.search-item-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-left: 15px;
+
+    .item-name {
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: #1a1a1a;
+        margin-bottom: 2px;
+        /* Giới hạn 1 dòng */
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .item-price {
+        font-size: 0.85rem;
+        color: #e63946;
+        font-weight: 500;
+    }
+}
+
+.item-category {
+    font-size: 0.75rem;
+    background: #e9ecef;
+    padding: 2px 8px;
+    border-radius: 20px;
+    color: #6c757d;
+}
+
+.img-container {
+    position: relative;
+    width: 50px;
+    height: 50px;
+
+    img.food-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+
+    .for-sale-icons {
+        position: absolute;
+        bottom: -5px;
+        right: -5px;
+        width: 20px;
+        height: 20px;
+        background: white;
+        border-radius: 50%;
+        padding: 2px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
 }
 
 .search-bar input {
@@ -170,6 +269,66 @@ body {
     display: flex;
     gap: 25px;
     align-items: center;
+}
+/* PROFILE DROPDOWN */
+
+#option-dropdown {
+    top: 40 !important;
+    left: 20 !important;
+    border-radius: 12px; /* Bo góc mạnh hơn */
+    padding: 8px;
+    min-width: 220px;
+}
+#option-dropdown::before {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    margin-left: 5px;
+    vertical-align: middle;
+    /* Tạo tam giác bằng border */
+    border-top: 5px solid currentColor;
+    border-right: 5px solid transparent;
+    border-left: 5px solid transparent;
+    transition: transform 0.3s ease;
+    color: var(--dark);
+}
+#option-dropdown .dropdown-item {
+    border-radius: 8px; /* Bo góc cho từng item */
+    padding: 10px 15px;
+    font-size: 0.9rem;
+    color: #4a5568;
+    transition: all 0.2s ease;
+}
+
+#option-dropdown .dropdown-item i {
+    width: 20px;
+    color: #718096;
+    transition: color 0.2s ease;
+}
+
+/* Hiệu ứng hover cho từng item */
+#option-dropdown .dropdown-item:hover {
+    background-color: #f7fafc;
+    color: var(--primary);
+    padding-left: 20px;
+}
+
+#option-dropdown .dropdown-item:hover i {
+    color: var(--primary);
+}
+
+#option-dropdown button.dropdown-item:hover {
+    background-color: #fff5f5;
+    color: var(--primary); /* Màu đỏ cho logout */
+}
+
+#option-dropdown button.dropdown-item:hover i {
+    color: var(--primary);
+}
+
+.dropdown-divider {
+    border-top: 1px solid #edf2f7;
+    margin: 6px 12px;
 }
 
 .nav-icon {
@@ -725,4 +884,15 @@ body {
     .floating-element {
         display: none;
     }
+}
+/* Utilities*/
+.back-drop {
+    position: fixed;
+    display: none;
+    top:0;
+    z-index: 1000;
+    height: 100vh;
+    width: 100vw;
+    background-color: var(--dark);
+    opacity: 0.5; 
 }

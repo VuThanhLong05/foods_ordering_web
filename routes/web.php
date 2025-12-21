@@ -123,12 +123,16 @@ Route::prefix('/')->name('client.')->group(function () {
     Route::get('/menuFoodItem', [ClientController::class, 'getMenuFoodItem'])->name('menuFoodItem');
     Route::get('/search', [ClientController::class, 'search'])->name('search');
     Route::get('food-items/{slug}', [ClientController::class, 'detailFoodItem'])->name('detailFoodItem');
+    Route::get('live-search', [ClientController::class, 'liveSearch'])->name('liveSearch');
+    Route::get('profile', [ClientController::class, 'profile'])->name('profile');
+    Route::put('update-profile', [ClientController::class, 'updateProfile'])->name('updateProfile');
+    
 
     Route::prefix('cart')->name('cart.')->group(function () {
         Route::get('/', [CartController::class, 'index'])->name('index');
         Route::post('/add', [CartController::class, 'add'])->name('add');
         Route::put('/item/{id}', [CartController::class, 'update'])->name('update');
-        Route::delete('/item/{id}', [CartController::class, 'delete'])->name('delete');
+        Route::delete('/item/{id}', action: [CartController::class, 'delete'])->name('delete');
         Route::delete('/clear', [CartController::class, 'clear'])->name('clear');
     });
 

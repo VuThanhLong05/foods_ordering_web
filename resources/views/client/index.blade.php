@@ -125,6 +125,6 @@
     </div>
 </section>
 @endsection
-@push('scripts')
+{{-- @push('scripts')
 <script src="{{ asset('assets/js/client/home.js') }}"></script>
-@endpush
+@endpush --}}

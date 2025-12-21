@@ -23,9 +23,13 @@
                     <span>FoodHub</span>
                 </a>
 
-                <form action="{{ route('client.menuFoodItem') }}" method="GET" class="search-bar">
-                    <input type="text" name="query" placeholder="Tìm kiếm món ăn...">
-                    <button type="submit" class="btn-search"><i class="fas fa-search"></i></button>
+                <form action="{{ route('client.menuFoodItem') }}" method="GET" class="search-bar position-relative">
+                    <input type="text" name="query" placeholder="Tìm kiếm món ăn..."
+                        value="{{ old('query') ?? request('query') ?? '' }}">
+                    <ul class=" live-search-results ps-2 pe-1">
+                    </ul>
+                    <button type="submit" data-url="{{ route('client.menuFoodItem') }}" id="btn-search"
+                        class="btn-search"><i class="fas fa-search"></i></button>
                 </form>
 
                 <div class="nav-icons">
@@ -39,20 +43,20 @@
                         <!-- <span>Giỏ hàng</span> -->
                     </a>
                     @auth
-                        <ul class="navbar-nav">
-                            <li class="nav-item dropdown">
+                        <div class="navbar-nav ">
+                            <div class="nav-item dropdown">
                                 <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
                                     aria-expanded="false">
                                     <i class="fas fa-user-circle"></i>
                                     <span class="d-none d-sm-inline">{{ Auth::user()->name }}</span>
                                 </a>
-
-                                <ul class="dropdown-menu dropdown-menu-end">
-
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg " id="option-dropdown">
                                     @if (Auth::user()->role == 'admin' || Auth::user()->role == 'owner')
                                         <li>
-                                            <a class="dropdown-item" href="{{ route('admin.dashboard') }}">
-                                                <i class="fas fa-tachometer-alt me-2"></i> Trang Quản Trị
+                                            <a class="dropdown-item d-flex align-items-center"
+                                                href="{{ route('admin.dashboard') }}">
+                                                <i class="fas fa-chart-line me-2"></i>
+                                                <span>Trang Quản Trị</span>
                                             </a>
                                         </li>
                                         <li>
@@ -61,8 +65,17 @@
                                     @endif
 
                                     <li>
-                                        <a class="dropdown-item" href="#">
-                                            <i class="fas fa-id-badge me-2"></i> Hồ Sơ Cá Nhân
+                                        <a class="dropdown-item d-flex align-items-center" href="{{ route('client.profile') }}">
+                                            <i class="fas fa-user-circle me-2"></i>
+                                            <span>Hồ Sơ Cá Nhân</span>
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center"
+                                            href="{{route('client.order.index')}}">
+                                            <i class="fas fa-history me-2"></i>
+                                            <span>Lịch sử đặt món</span>
                                         </a>
                                     </li>
 
@@ -71,26 +84,18 @@
                                     </li>
 
                                     <li>
-                                        <a class="dropdown-item" href="{{route('client.order.index')}}">
-                                            <i class="fas fa-clipboard-list me-2"></i> Lịch sử đặt
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <hr class="dropdown-divider">
-                                    </li>
-
-                                    <li>
-                                        <form method="POST" action="{{ route('logout') }}">
+                                        <form method="POST" action="{{ route('logout') }}" id="logout-form">
                                             @csrf
-                                            <button type="submit" class="dropdown-item">
-                                                <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
+                                            <button type="submit"
+                                                class="dropdown-item d-flex align-items-center w-100 border-0 bg-transparent">
+                                                <i class="fas fa-power-off me-2"></i>
+                                                <span>Đăng xuất</span>
                                             </button>
                                         </form>
                                     </li>
                                 </ul>
-                            </li>
-                        </ul>
+                            </div>
+                        </div>
                     @else
                         <a href="{{ route('login') }}" class="btn btn-primary">
                             <i class="fas fa-sign-in-alt"></i>
@@ -106,10 +111,7 @@
                 {{-- @if(session('message')) --}}
                 <div class=" position-absolute " role="alert" id="flash-message-container">
                     <span id="flash-message"></span>
-                    {{-- {{ session('message') }} --}}
-                    {{-- Thông báo đẹp quá đi thôi! --}}
-                    {{-- <button type="button" class="btn-close" style="" data-bs-dismiss="alert"
-                        aria-label="Close"></button> --}}
+
                 </div>
                 {{-- @endif --}}
             </nav>
@@ -120,16 +122,21 @@
     <nav class="main-nav">
         <div class="container">
             <ul>
-                <li><a href="{{ url('/') }}" class="active"><i class="fas fa-home"></i> Trang chủ</a></li>
-                <li><a href="{{route('client.menuFoodItem')}}"><i class="fas fa-hamburger"></i> Thực đơn</a></li>
+                <li><a href="{{ url('/') }}" class="nav-item {{ request()->routeIs('client.home') ? 'active' : '' }}"><i
+                            class="fas fa-home"></i> Trang chủ</a></li>
+                <li><a href="{{route('client.menuFoodItem')}}"
+                        class="{{ request()->routeIs('client.menuFoodItem') ? 'active' : '' }}"><i
+                            class="fas fa-hamburger"></i> Thực đơn</a></li>
                 <li><a href="#"><i class="fas fa-fire"></i> Khuyến mãi</a></li>
-                <li><a href="#"><i class="fas fa-store"></i> Nhà hàng</a></li>
+                <li><a href="{{ route('client.order.index') }}"
+                        class="{{ request()->routeIs('client.order.*') ? 'active' : '' }}"><i class="fas fa-store"></i>
+                        Đơn hàng</a></li>
                 <li><a href="#"><i class="fas fa-newspaper"></i> Tin tức</a></li>
                 <li><a href="#"><i class="fas fa-phone-alt"></i> Liên hệ</a></li>
             </ul>
         </div>
     </nav>
 </header>
-@push('scripts')
-    <script src="{{ asset('assets/js/client/search/searchBar.js') }}"></script>
-@endpush
+{{-- @push('scripts')
+<script src="{{ asset('assets/js/client/search/searchBar.js') }}"></script>
+@endpush --}}

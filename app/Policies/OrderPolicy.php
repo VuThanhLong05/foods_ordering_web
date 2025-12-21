@@ -11,11 +11,12 @@ class OrderPolicy
     /**
      * Determine whether the user can view any models.
      */
-    public function before(User $user, string $ability)
+    public function before(User $user, Order $order): bool
+
     {
-        if ($user->role == 'owner') {
+        if ($user->role == 'owner' || $user->role == 'admin' && $order->status == 'pending') {
             return true; // Bỏ qua tất cả các kiểm tra khác nếu là super-admin
-        }
+        }else return false;
     }
     public function viewAny(User $user): bool
     {

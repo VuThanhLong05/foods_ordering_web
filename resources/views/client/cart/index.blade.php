@@ -71,7 +71,7 @@
                                     </button>
                                 {{-- </form> --}}
 
-                                <span class="cart-item-price" >
+                                <span class="cart-item-price"  style="min-width:100px;" >
                                     {{ number_format($item->price * $item->quantity, 0, ',', '.') }}
                                     <span class="currency">đ</span>
                                 </span>
@@ -144,6 +144,6 @@
     const updateUrl = "{{ route('client.cart.update', ':id') }}";
     const deleteUrl = "{{ route('client.cart.delete', ':id') }}";
 </script> -->
-@push('scripts')
+{{-- @push('scripts')
 <script src="{{ asset('assets/js/client/cart/cart.js') }}"></script>
-@endpush
+@endpush --}}
