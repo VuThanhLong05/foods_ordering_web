@@ -24,36 +24,40 @@
 
     {{-- Custom client CSS --}}
     <link rel="stylesheet" href="{{ asset('assets/css/client/layout.css') }}">
+
+    @php
+    $guestCustomerId = null;
+    if (!Auth::check()) {
+    $customer = \App\Models\Customer::where('guest_cookie',request()->cookie('guest_cookie'))->first();
+    $guestCustomerId = $customer?->id;
+    }
+    @endphp
+
+    <script>
+        window.AUTH_USER_ID = @json(Auth::id());
+        window.GUEST_CUSTOMER_ID = @json($guestCustomerId);
+    </script>
+
     @vite(['resources/js/app.js'])
 </head>
 
 <body>
 
-    <!-- Header -->
     @include('layouts.client.header')
 
-    <!-- Main Content -->
     <main class="main-content">
-
-
-
         @yield('content')
     </main>
 
-    <!-- Footer -->
     @include('layouts.client.footer')
 
     {{-- Bootstrap JS --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
 
-{{-- Custom JS --}}
-<script src="{{ asset('assets/js/client/layout.js') }}"></script>
-@stack('scripts')
-<script>
-window.AUTH_USER_ID = {{ json_encode(Auth::id()) }};
-window.GUEST_CUSTOMER_ID = {{ json_encode(request()->cookie('guest_customer_id')) }};
-</script>
+    {{-- Custom JS --}}
+    <script src="{{ asset('assets/js/client/layout.js') }}"></script>
+    @stack('scripts')
 
 
 </body>

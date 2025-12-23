@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Events\OrderStatusUpdated;
+use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
-use Illuminate\Http\Request;
 use App\Services\InvoiceService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
 
 class PaymentController extends Controller
 {
@@ -117,6 +118,7 @@ class PaymentController extends Controller
                 $order->update([
                     'status' => 'canceled',
                 ]);
+                broadcast(new OrderStatusUpdated($order));
             }
 
             return redirect()
@@ -125,14 +127,13 @@ class PaymentController extends Controller
         }
 
         // THANH TOÁN THÀNH CÔNG
+        $order = Order::findOrFail($request->vnp_TxnRef);
+
         DB::transaction(function () use ($order, $request) {
-
-            $order = Order::findOrFail($request->vnp_TxnRef);
-
             Payment::where('order_id', $order->id)->update([
                 'method' => 'vnpay',
-                'status'         => 1,
-                'paid_at'        => now(),
+                'status' => 1,
+                'paid_at' => now(),
                 'transaction_id' => $request->vnp_TransactionNo,
             ]);
 
@@ -140,13 +141,13 @@ class PaymentController extends Controller
                 'status' => 'confirmed',
             ]);
         });
-        $order = Order::findOrFail($request->vnp_TxnRef);
-       
-        if ($order) {
-            // Cần tải lại Order để có trạng thái mới nhất (confirmed)
 
-            $this->invoiceService->sendInvoice($order);
-        }
+        $order->refresh();
+
+        broadcast(new OrderStatusUpdated($order));
+
+        $this->invoiceService->sendInvoice($order);
+
         return redirect()
             ->route('client.order.index')
             ->with('success', 'Thanh toán VNPay thành công');

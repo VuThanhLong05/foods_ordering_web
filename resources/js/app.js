@@ -1,10 +1,19 @@
-import './bootstrap';
-import './echo';
-import './admin/order-realtime';
-import './client/order-realtime';
+import "./bootstrap";
+import "./echo";
 
-import Alpine from 'alpinejs';
+// Client realtime (index + show)
+if (
+    document.querySelector("tr[data-order-id]") ||
+    document.querySelector("[data-order-id]")
+) {
+    import("./client/order-realtime");
+}
 
+// Admin realtime
+if (window.location.pathname.startsWith("/admin")) {
+    import("./admin/order-realtime");
+}
+
+import Alpine from "alpinejs";
 window.Alpine = Alpine;
-
 Alpine.start();

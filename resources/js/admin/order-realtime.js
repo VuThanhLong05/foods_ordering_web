@@ -1,41 +1,48 @@
-// import Echo from "laravel-echo";
-// console.log('🔥 ADMIN ORDER REALTIME JS LOADED');
+/**
+ * 1. CÁC HÀM HỖ TRỢ
+ */
 
-// Khách hủy đơn hàng------------------------------
-window.Echo.private("admin.orders").listen(".order.updated", (e) => {
-    const order = e.order;
+// Hàm tạo HTML hiển thị phương thức thanh toán
+function getPaymentHtml(payment) {
+    if (!payment) return `<span class="badge bg-danger">Chưa thanh toán</span>`;
 
-    // Chỉ xử lý khi client hủy
-    if (order.status !== "canceled") return;
-
-    // 1️⃣ Tìm dòng order
-    const row = document.querySelector(`tr[data-order-id="${order.id}"]`);
-    if (!row) return;
-
-    // 2️⃣ Update badge trạng thái
-    const statusCell = row.querySelector("td:nth-child(6)");
-    statusCell.innerHTML = `
-            <span class="badge bg-danger">
-                <p class="mt-1 mb-1" style="margin:0 14px 0 14px">Đã hủy</p>
-            </span>
-        `;
-
-    // 3️⃣ Disable nút edit
-    const editBtn = row.querySelector('a[title="Chỉnh sửa"]');
-    if (editBtn) {
-        // editBtn.classList.add("disabled");
-        editBtn.style.pointerEvents = "none";
+    if (payment.method === "cash") {
+        return `<span class="badge bg-success-subtle text-success px-3 py-1">
+                    <p class="bi bi-cash-coin me-1 mt-1 mb-1">Tiền mặt</p>
+                </span>`;
+    }
+    if (payment.method === "momo") {
+        return `<img src="https://kiwaco.vn/Uploads/thanh-toan-tien-nuoc-qua-kenh-thanh-toan-momo.png" style="width:70px">`;
+    }
+    if (payment.method === "vnpay") {
+        return `<img src="https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png" style="width:80px">`;
     }
 
-    // 4️⃣ Toast thông báo
-    showAdminToast(`Đơn hàng #${order.code_order} đã bị khách hủy`);
-});
+    return payment.status == 1
+        ? `<span class="badge bg-success">Đã thanh toán</span>`
+        : `<span class="badge bg-danger">Chưa thanh toán</span>`;
+}
 
-/**
- * Toast bootstrap
- */
+// Hàm tạo HTML hiển thị trạng thái đơn hàng
+function getStatusHtml(status) {
+    switch (status) {
+        case "pending":
+            return `<span class="badge bg-warning"><p class="mt-1 mb-1" style="margin:0 7px">Đang chờ</p></span>`;
+        case "confirmed":
+            return `<span class="badge bg-primary"><p class="ms-2 me-2 mt-1 mb-1">Xác nhận</p></span>`;
+        case "finished":
+            return `<span class="badge bg-success"><p class="mt-1 mb-1" style="margin:0 1px">Hoàn thành</p></span>`;
+        case "canceled":
+            return `<span class="badge bg-danger"><p class="mt-1 mb-1" style="margin:0 14px">Đã hủy</p></span>`;
+        default:
+            return `<span class="badge bg-secondary">${status}</span>`;
+    }
+}
+
+// Hàm hiển thị Toast thông báo
 function showAdminToast(message) {
     const container = document.getElementById("toast-container");
+    if (!container) return;
 
     const toastEl = document.createElement("div");
     toastEl.className = "toast align-items-center text-bg-danger border-0";
@@ -46,113 +53,164 @@ function showAdminToast(message) {
     toastEl.innerHTML = `
         <div class="d-flex">
             <div class="toast-body">
-                <i class="bi bi-x-circle-fill me-2"></i>${message}
+                <i class="bi bi-bell-fill me-2"></i>${message}
             </div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
         </div>
     `;
 
     container.appendChild(toastEl);
-
     const toast = new bootstrap.Toast(toastEl, { delay: 5000 });
     toast.show();
-
     toastEl.addEventListener("hidden.bs.toast", () => toastEl.remove());
 }
 
-// Khách đặt hàng mới------------------------------
-// console.log("🔥 ADMIN ORDER REALTIME JS LOADED");
-
+/**
+ * 2. XỬ LÝ SỰ KIỆN: ĐƠN HÀNG MỚI (ORDER CREATED)
+ */
 window.Echo.private("admin.orders").listen(".order.created", (e) => {
-        console.log("🆕 Order mới:", e.order);
+    // console.log("🆕 Order mới:", e.order);
 
-        prependOrderRow(e.order);
-        showAdminToast(`Đơn hàng mới #${e.order.code_order}`);
-    });
+    const order = e.order;
+    const tbody = document.querySelector("table tbody");
+
+    // Chỉ chạy nếu đang ở trang danh sách (có tbody)
+    if (tbody) {
+        const row = document.createElement("tr");
+        row.classList.add("align-middle");
+        row.dataset.orderId = order.id;
+
+        // Sử dụng lại hàm getPaymentHtml và getStatusHtml ở trên để code gọn hơn
+        row.innerHTML = `
+            <th scope="row">#NEW</th>
+            <td class="text-center">${order.code_order}</td>
+            <td class="text-center">${order.customer?.name ?? "Khách lẻ"}</td>
+            <td class="text-center">${Number(
+                order.total
+            ).toLocaleString()} VND</td>
+            <td class="text-center payment-cell">
+                ${getPaymentHtml(order.payment)}
+            </td>
+            <td class="text-center status-cell">
+                ${getStatusHtml("pending")}
+            </td>
+            <td class="text-center">
+                ${new Date(order.placed_at).toLocaleString("vi-VN")}
+            </td>
+            <td class="text-center">
+                <a title="Chi tiết" href="/admin/order/show/${
+                    order.id
+                }" class="btn btn-primary">
+                    <i class="bi bi-eye"></i>
+                </a>
+                <a title="Chỉnh sửa" href="/admin/order/edit/${
+                    order.id
+                }" class="btn btn-warning">
+                    <i class="bi bi-pencil-square"></i>
+                </a>
+            </td>
+        `;
+
+        // Hiệu ứng nháy màu để chú ý
+        row.style.backgroundColor = "#ffffcc";
+        tbody.prepend(row);
+        setTimeout(() => (row.style.backgroundColor = ""), 3000);
+    }
+
+    showAdminToast(`Đơn hàng mới #${order.code_order}`);
+});
 
 /**
- * Thêm order mới lên đầu bảng
+ * 3. XỬ LÝ SỰ KIỆN: CẬP NHẬT ĐƠN HÀNG (ORDER UPDATED)
  */
-function prependOrderRow(order) {
-    const tbody = document.querySelector("table tbody");
-    if (!tbody) return;
-
-    const row = document.createElement("tr");
-    row.classList.add("align-middle");
-    row.dataset.orderId = order.id;
-
-    row.innerHTML = `
-        <th scope="row">#NEW</th>
-        <td class="text-center">${order.code_order}</td>
-        <td class="text-center">${order.customer?.name ?? "Khách lẻ"}</td>
-        <td class="text-center">${Number(order.total).toLocaleString()} VND</td>
-        <td class="text-center">
-            ${renderPayment(order.payment)}
-        </td>
-        <td class="text-center">
-            <span class="badge bg-warning">
-                <p class="mt-1 mb-1" style="margin:0 7px">Đang chờ</p>
-            </span>
-        </td>
-        <td class="text-center">
-            ${new Date(order.placed_at).toLocaleString("vi-VN")}
-        </td>
-        <td class="text-center">
-            <a href="/admin/orders/${order.id}" class="btn btn-primary btn-sm">
-                <i class="bi bi-eye"></i>
-            </a>
-        </td>
-    `;
-
-    tbody.prepend(row);
-}
-
-function renderPayment(payment) {
-    if (!payment) {
-        return `<span class="badge bg-danger">Chưa thanh toán</span>`;
-    }
-
-    if (payment.method === "cash") {
-        return `<span class="text-success">Tiền mặt</span>`;
-    }
-
-    if (payment.method === "momo") {
-        return `<img src="https://kiwaco.vn/Uploads/thanh-toan-tien-nuoc-qua-kenh-thanh-toan-momo.png" style="width:70px">`;
-    }
-
-    if (payment.method === "vnpay") {
-        return `<img src="https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png" style="width:80px">`;
-    }
-
-    return "";
-}
-
-// Cập nhật trạng thái đơn hàng trang show order admin----------------
-// console.log("🔥 ADMIN ORDER SHOW REALTIME LOADED");
-
-const orderId = document.body.dataset.orderId;
 
 window.Echo.private("admin.orders").listen(".order.updated", (e) => {
-    if (e.order.id != orderId) return;
+    const order = e.order;
+    // console.log("📦 Order updated:", order.id, order.status);
 
-    console.log("📦 Order updated", e.order);
+    // --- TRƯỜNG HỢP 1: Đang ở trang Chi Tiết Đơn Hàng / Chỉnh sửa
+    const currentOrderId = document.body.dataset.orderId;
 
-    // status
-    const statusEl = document.getElementById("order-status");
-    if (statusEl) {
-        statusEl.textContent = e.order.status;
+    if (currentOrderId && currentOrderId == order.id) {
+        // 1. Cập nhật Trạng thái đơn hàng
+        const statusEl = document.getElementById("order-status");
+        if (statusEl) {
+            if (statusEl.tagName === "SELECT") {
+                statusEl.value = order.status;
+            } else {
+                statusEl.textContent = order.status;
+            }
+        }
+
+        // 2. Cập nhật Phương thức thanh toán
+        const methodEl = document.getElementById("payment-method");
+        if (methodEl) {
+            if (methodEl.tagName === "SELECT") {
+                methodEl.value = order.payment?.method;
+            } else {
+                const methods = {
+                    cash: "Tiền mặt",
+                    momo: "Momo",
+                    vnpay: "VNPAY",
+                };
+                methodEl.textContent =
+                    methods[order.payment?.method] || order.payment?.method;
+            }
+        }
+
+        // 3. Cập nhật Trạng thái thanh toán
+        const paymentStatusEl = document.getElementById("payment-status");
+        if (paymentStatusEl) {
+            if (paymentStatusEl.tagName === "SELECT") {
+                paymentStatusEl.value = order.payment?.status;
+            } else {
+                paymentStatusEl.textContent =
+                    order.payment?.status == 1
+                        ? "Đã thanh toán"
+                        : "Chưa thanh toán";
+            }
+        }
+
+        // 4. Cập nhật Tổng tiền (Nếu có thay đổi món ăn)
+        const totalEl = document.getElementById("order-total");
+        if (totalEl) {
+            totalEl.textContent =
+                Number(order.total).toLocaleString("vi-VN") + " VND";
+        }
+
+        // 5. Hiệu ứng thông báo
+        // showAdminToast(`Hệ thống: Đơn hàng #${order.id} vừa được cập nhật.`);
+
+        return;
     }
 
-    // payment status
-    const paymentEl = document.getElementById("payment-status");
-    if (paymentEl) {
-        paymentEl.textContent = e.order.payment?.status ?? "—";
-    }
+    // --- TRƯỜNG HỢP 2: Đang ở trang Danh Sách Đơn Hàng (Admin List) ---
+    // Tìm dòng tương ứng với order id
+    const row = document.querySelector(`tr[data-order-id="${order.id}"]`);
 
-    // total
-    const totalEl = document.getElementById("order-total");
-    if (totalEl) {
-        totalEl.textContent =
-            new Intl.NumberFormat("vi-VN").format(e.order.total) + " VND";
+    if (row) {
+        // A. Cập nhật Payment (Cột thứ 5 - index 4 hoặc class payment-cell)
+        const paymentCell =
+            row.querySelector(".payment-cell") || row.children[4];
+        if (paymentCell) {
+            paymentCell.innerHTML = getPaymentHtml(order.payment);
+        }
+
+        // B. Cập nhật Status (Cột thứ 6 - index 5 hoặc class status-cell)
+        const statusCell = row.querySelector(".status-cell") || row.children[5];
+        if (statusCell) {
+            statusCell.innerHTML = getStatusHtml(order.status);
+        }
+
+        // C. Xử lý riêng khi khách HỦY (Disable nút edit)
+        if (order.status === "canceled") {
+            const editBtn = row.querySelector('a[title="Chỉnh sửa"]');
+            if (editBtn) {
+                editBtn.classList.add("disabled"); // Bootstrap class disable
+                editBtn.style.pointerEvents = "none";
+            }
+            // Thông báo toast
+            showAdminToast(`Đơn hàng #${order.code_order} đã bị khách hủy`);
+        }
     }
 });

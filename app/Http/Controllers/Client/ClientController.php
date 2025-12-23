@@ -33,7 +33,7 @@ class ClientController extends Controller
             'category_id.integer' => 'Mã danh mục không hợp lệ.',
             'category_id.exists' => 'Danh mục đã chọn không tồn tại.',
         ]);
-       
+
         if ($request->filled('min_price') && $request->filled('max_price')) {
             if ($request->min_price >= $request->max_price) {
                 return back()->withErrors([
@@ -65,7 +65,7 @@ class ClientController extends Controller
         });
         // dd($categoriesQuery);
         // Nếu chọn category → chỉ lấy category đó
-        
+
         if (!empty($categoryId)) {
             $categoriesQuery->where('id', $categoryId);
         }

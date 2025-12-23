@@ -87,11 +87,18 @@ class OrderClientController extends Controller
             $orderQuery->where('user_id', Auth::id());
         } else {
             $guestCookie = $request->cookie('guest_cookie');
-
-            if (!$guestCookie) return abort(403);
+            if (!$guestCookie) {
+                return $request->wantsJson()
+                    ? response()->json(['message' => 'Unauthorized'], 403)
+                    : abort(403);
+            }
 
             $customer = Customer::where('guest_cookie', $guestCookie)->first();
-            if (!$customer) return abort(403);
+            if (!$customer) {
+                return $request->wantsJson()
+                    ? response()->json(['message' => 'Unauthorized'], 403)
+                    : abort(403);
+            }
 
             $orderQuery->where('customer_id', $customer->id);
         }
@@ -100,7 +107,10 @@ class OrderClientController extends Controller
 
         // Chỉ cho phép hủy khi trạng thái = pending
         if ($order->status !== 'pending') {
-            return redirect()->back()->with('error', 'Đơn hàng không thể hủy!');
+            $errorMessage = 'Đơn hàng không thể hủy!';
+            return $request->wantsJson()
+                ? response()->json(['message' => $errorMessage], 422)
+                : redirect()->back()->with('error', $errorMessage);
         }
 
         // Cập nhật trạng thái
@@ -109,7 +119,10 @@ class OrderClientController extends Controller
 
         broadcast(new OrderStatusUpdated($order));
 
-        return redirect()->back()->with('success', 'Hủy đơn hàng thành công!');
+        $successMessage = 'Hủy đơn hàng thành công!';
+        return $request->wantsJson()
+            ? response()->json(['message' => $successMessage])
+            : redirect()->back()->with('success', $successMessage);
     }
 
     public function reorder(Request $request, $id)

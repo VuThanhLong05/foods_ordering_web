@@ -35,7 +35,8 @@ class OrderStatusUpdated implements ShouldBroadcastNow
         }
 
         if ($this->order->customer_id) {
-            $channels[] = new PrivateChannel('orders.guest.' . $this->order->customer_id);
+            //Guest dùng PUBLIC channel
+            $channels[] = new Channel('orders.guest.' . $this->order->customer_id);
         }
 
         $channels[] = new PrivateChannel('admin.orders');

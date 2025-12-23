@@ -137,9 +137,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
+
 function showMessage(message, type) {
     const flashMessage = document.getElementById("flash-message-container");
     flashMessage.textContent = message;
+    flashMessage.style.display = 'block';
     flashMessage.classList.remove("show");
     console.log(type);
     setTimeout(() => {

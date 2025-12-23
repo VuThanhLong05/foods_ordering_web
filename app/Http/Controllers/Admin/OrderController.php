@@ -8,9 +8,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\OrderItemRequest;
 use App\Http\Requests\OrderRequest;
 use App\Jobs\GenerateInvoicePdfJob;
+
+
 use App\Jobs\SendInvoiceEmailJob;
-
-
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\FoodItem;
@@ -20,6 +20,7 @@ use App\Models\Payment;
 use App\Services\InvoiceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class OrderController extends Controller
 {
@@ -64,7 +65,13 @@ class OrderController extends Controller
     public function update(OrderRequest $request, string $id)
     {
         $order = Order::with('payment')->findOrFail($id);
-        $this->authorize('update', $order);
+
+        if ($order->status === 'finished') {
+            return redirect()->back()->with('error', 'Không thể cập nhật đơn hàng ở trạng thái hoành thành.');
+        } elseif ($order->status === 'canceled') {
+            return redirect()->back()->with('error', 'Không thể cập nhật đơn hàng đã bị hủy.');
+        }
+
         $order->update($request->validated());
         $paymentMethod =  $request->input('payment_method');
         $paymentStatus =  $request->input('payment_status');
@@ -90,6 +97,13 @@ class OrderController extends Controller
 
         // Lấy OrderItem và tải trước Order để dùng trong Model Hook (tối ưu hiệu suất)
         $orderItem = OrderItem::with('order', 'foodItem')->findOrFail($id);
+
+        if ($orderItem->order->status === 'finished') {
+            return redirect()->back()->with('error', 'Không thể chỉnh sửa món ăn khi đơn hàng đã Hoàn thành.');
+        }elseif ($orderItem->order->status === 'canceled') {
+            return redirect()->back()->with('error', 'Không thể chỉnh sửa món ăn khi đơn hàng đã Hủy.');
+        }
+
         $newQuantity = $request->input('food-item-quantity');
         $foodItem_id = $request->input('food_item_id');
         $itemName = $orderItem->name;
@@ -116,6 +130,13 @@ class OrderController extends Controller
     public function createItems(OrderItemRequest $request, string $id)
     {
         $order = Order::with('orderItem')->findOrFail($id);
+
+        if ($order->status === 'finished') {
+            return redirect()->back()->with('error', 'Không thể thêm món ăn khi đơn hàng đã Hoàn thành.');
+        }elseif ($order->status === 'canceled') {
+            return redirect()->back()->with('error', 'Không thể thêm món ăn khi đơn hàng đã Hủy.');
+        }
+
         $orderItems = $order->orderItem;
         $food_id = $request->input('food_item_id');
         $foodItem = FoodItem::findOrFail($food_id);

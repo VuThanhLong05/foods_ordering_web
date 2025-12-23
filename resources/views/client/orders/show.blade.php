@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="{{ asset('assets/css/client/order/show.css') }}">
 
 @section('content')
-<div class="container py-4">
+<div class="container py-4" data-order-id="{{ $order->id }}">
     <div class="row justify-content-center">
         <div class="col-lg-10">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -15,7 +15,7 @@
                     </a>
                     <h3 class="fw-bold mb-0">Chi tiết đơn hàng: #{{ $order->code_order }}</h3>
                 </div>
-                <div>
+                <div data-order-actions-header>
                     @if ($order->status == 'finished')
                     <form action="{{ route('client.order.reorder', $order->id) }}" method="POST" class="d-inline">
                         @csrf
@@ -54,33 +54,50 @@
                             <small class="text-muted d-block mb-1">Ngày đặt</small>
                             <strong>{{ $order->created_at->format('d/m/Y H:i') }}</strong>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-3" data-order-status-container>
+                            <small class="text-muted d-block mb-1">Trạng thái đơn hàng</small>
+                            @php
+                            $statusMap = [
+                            'pending' => ['text' => 'Đang chờ', 'class' => 'bg-warning'],
+                            'confirmed' => ['text' => 'Xác nhận', 'class' => 'bg-primary'],
+                            'finished' => ['text' => 'Hoàn thành', 'class' => 'bg-success'],
+                            'canceled' => ['text' => 'Đã hủy', 'class' => 'bg-danger'],
+                            ];
+                            $statusInfo = $statusMap[$order->status] ?? ['text' => $order->status, 'class' => 'bg-secondary'];
+                            @endphp
+                            <span class="badge px-3 py-2 {{ $statusInfo['class'] }}">
+                                {{ $statusInfo['text'] }}
+                            </span>
+                        </div>
+                        <div class="col-md-3" data-payment-status-container>
                             <small class="text-muted d-block mb-1">Trạng thái thanh toán</small>
                             @if($order->payment && $order->payment->status == 1)
-                            <span class="badge bg-success">Đã thanh toán</span>
+                            <span class="badge bg-success px-3 py-2">Đã thanh toán</span>
                             @else
-                            <span class="badge bg-warning text-dark">Chưa thanh toán</span>
+                            <span class="badge bg-warning px-3 py-2 ">Chưa thanh toán</span>
                             @endif
                         </div>
                         <div class="col-md-3">
                             <small class="text-muted d-block mb-1">Phương thức</small>
-                            @switch($order->payment->method)
-                            @case('cash')
-                            <span class="badge bg-success-subtle text-success">
-                                <i class="bi bi-cash-coin me-1"></i>Tiền mặt
-                            </span>
-                            @break
-                            @case('momo')
-                            <img src="https://kiwaco.vn/Uploads/thanh-toan-tien-nuoc-qua-kenh-thanh-toan-momo.png"
-                                style="max-width:60px; height:auto;"
-                                alt="MoMo">
-                            @break
-                            @case('vnpay')
-                            <img src="https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png"
-                                style="max-width:70px; height:auto;"
-                                alt="VNPAY">
-                            @break
-                            @endswitch
+                            <div class="payment-status-cell">
+                                @switch($order->payment->method)
+                                @case('cash')
+                                <span class="badge bg-success-subtle text-success px-3 py-2">
+                                    <i class="bi bi-cash-coin me-1"></i>Tiền mặt
+                                </span>
+                                @break
+                                @case('momo')
+                                <img src="https://kiwaco.vn/Uploads/thanh-toan-tien-nuoc-qua-kenh-thanh-toan-momo.png"
+                                    style="max-width:90px; height:auto;"
+                                    alt="MoMo">
+                                @break
+                                @case('vnpay')
+                                <img src="https://stcd02206177151.cloud.edgevnpay.vn/assets/images/business/cong-thanh-toan-vnpay-032024.png"
+                                    style="max-width:90px; height:auto;"
+                                    alt="VNPAY">
+                                @break
+                                @endswitch
+                            </div>
                         </div>
                         <div class="col-md-3">
                             <small class="text-muted d-block mb-1">Ghi chú</small>
