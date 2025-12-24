@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FoodItemController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProfileController;
@@ -11,9 +12,10 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\CheckoutController;
 use App\Http\Controllers\Client\ClientController;
-use App\Http\Controllers\Client\PaymentController;
 use App\Http\Controllers\Client\OrderClientController;
+use App\Http\Controllers\Client\PaymentController;
 use Illuminate\Support\Facades\Route;
+
 
 
 // Route::get('/', function () {
@@ -33,7 +35,7 @@ Route::middleware('auth')->group(function () {
 // Admin
 Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(function () {
 
-    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/', [DashboardController::class, 'dashboard'])->name('dashboard');
 
     Route::prefix('category')->name('category.')->group(function () {
         Route::get('/', [CategoryController::class, 'index'])->name('index');

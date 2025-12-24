@@ -23,6 +23,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
-        View::composer('*', CartComposer::class);
+        View::composer('layouts.client.header', CartComposer::class);
     }
 }
