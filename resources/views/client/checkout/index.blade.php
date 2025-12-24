@@ -155,6 +155,6 @@
     </form>
 </div>
 @endsection
-@push('scripts')
+{{-- @push('scripts')
 <script src="{{ asset('assets/js/client/checkout/checkout.js') }}"></script>
-@endpush
+@endpush --}}
