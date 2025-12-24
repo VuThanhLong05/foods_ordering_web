@@ -15,23 +15,10 @@ class CartService
     private static $cacheGuestId = null;
     private function getGuestCustomerId(Request $request)
     {
+        $guestCookie = $request->cookie('guest_cookie');
 
-        // if ($request->cookie('guest_cookie')) {
-        //     $customer = Customer::where('guest_cookie', $request->cookie('guest_cookie'))->first();
-        //     if ($customer) {
-
-        //         return $customer->id;
-        //     }
-        // }
-
-        // $cookie = Str::uuid()->toString();
-        // $customer = Customer::create([
-        //     'guest_cookie' => $cookie
-        // ]);
-
-        // cookie()->queue('guest_cookie', $cookie, 60 * 24 * 30);
-        $customer = Customer::where('guest_cookie', $request->cookie('guest_cookie'))->first();
-        return $customer->id;
+        // Middleware đảm bảo luôn có
+        return Customer::where('guest_cookie', $guestCookie)->value('id');
     }
 
     public function getCart(Request $request)

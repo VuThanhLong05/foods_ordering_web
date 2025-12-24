@@ -17,20 +17,20 @@
                             <th scope="col" class="py-3">Thời gian đặt</th>
                             <th scope="col" class="py-3">Giá trị đơn hàng</th>
                             <th scope="col" class="py-3">TT đơn hàng</th>
-                            <th scope="col" class="py-3">TT Thanh toán</th>
+                            <th scope="col" class="py-3">PT Thanh toán</th>
                             <th scope="col" class="py-3">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($orders as $order)
-                        <tr class="align-middle text-center">
+                        <tr class="align-middle text-center" data-order-id="{{ $order->id }}">
                             <th scope="row" class="fw-bold text-primary"><a href="{{route('client.order.show', $order->id)}}">#{{ $order->code_order }}</a></th>
                             <td>
                                 <div>{{ date('d/m/Y', strtotime($order->placed_at)) }}</div>
                                 <small class="text-muted">{{ date('H:i', strtotime($order->placed_at)) }}</small>
                             </td>
                             <td class="text-center fw-bold">{{ number_format($order->total, 0, ',', '.') }} VNĐ</td>
-                            <td class="text-center">
+                            <td class="text-center order-status">
                                 @switch ($order->status)
                                 @case('pending')
                                 <span class="badge bg-warning px-3 py-2">
@@ -56,7 +56,7 @@
                                 <span class="badge bg-secondary px-3 py-2">{{ $order->status }}</span>
                                 @endswitch
                             </td>
-                            <td>
+                            <td class="payment-status-cell">
                                 @if ($order->payment)
                                 @switch ($order->payment->method)
                                 @case('cash')
@@ -87,14 +87,14 @@
                                 </span>
                                 @endif
                             </td>
-                            <td class="text-center">
+                            <td class="text-center order-actions">
                                 <a title="Chi tiết"
                                     href="{{ route('client.order.show', $order->id) }}"
                                     class="btn btn-outline-primary btn-sm">
                                     <i class="bi bi-eye me-1"></i>Chi tiết
                                 </a>
 
-                                @if ($order->status == 'finished')
+                                @if ($order->status == 'finished' || $order->status == 'canceled')
                                 <form action="{{ route('client.order.reorder', $order->id) }}" method="POST" class="d-inline">
                                     @csrf
                                     <button class="btn btn-outline-success btn-sm" title="Đặt lại">
@@ -106,17 +106,17 @@
                                 @if($order->status === 'pending')
                                 <form action="{{ route('client.order.cancel', $order->id) }}"
                                     method="POST"
-                                    class="d-inline"
-                                    onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng?')">
+                                    class="d-inline ajax-action-form"
+                                    data-confirm-message="Bạn chắc chắn muốn hủy đơn hàng?">
                                     @csrf
                                     @method('PUT')
-                                    <button class="btn btn-outline-danger btn-sm" title="Hủy">
+                                    <button class="btn btn-outline-danger btn-sm" title="Hủy" onclick="return confirm('Bạn chắc chắn muốn hủy đơn hàng')">
                                         <i class="bi bi-x-circle me-1"></i>Hủy
                                     </button>
                                 </form>
                                 @endif
 
-                                @if ($order->payment->status === 0 && $order->status != 'canceled' && $order->status != 'finished')
+                                @if ($order->payment && $order->payment->status === 0 && $order->status != 'canceled' && $order->status != 'finished')
                                 <a title="Thanh toán"
                                     href="{{ route('client.payment.vnpay', $order->id) }}"
                                     class="btn btn-outline-info btn-sm">

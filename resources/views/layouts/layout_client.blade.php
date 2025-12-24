@@ -26,22 +26,31 @@
 
     {{-- Custom client CSS --}}
     <link rel="stylesheet" href="{{ asset('assets/css/client/layout.css') }}">
+
+    @php
+    $guestCustomerId = null;
+    if (!Auth::check()) {
+    $customer = \App\Models\Customer::where('guest_cookie',request()->cookie('guest_cookie'))->first();
+    $guestCustomerId = $customer?->id;
+    }
+    @endphp
+
+    <script>
+        window.AUTH_USER_ID = @json(Auth::id());
+        window.GUEST_CUSTOMER_ID = @json($guestCustomerId);
+    </script>
+
+    @vite(['resources/js/app.js'])
 </head>
 
 <body>
 
-    <!-- Header -->
     @include('layouts.client.header')
 
-    <!-- Main Content -->
     <main class="main-content">
-
-
-
         @yield('content')
     </main>
 
-    <!-- Footer -->
     @include('layouts.client.footer')
 
     {{-- Bootstrap JS --}}
@@ -55,6 +64,8 @@
     @vite(['resources/js/client/app.js'])
     
     @stack('scripts')
+
+
 </body>
 
 </html>

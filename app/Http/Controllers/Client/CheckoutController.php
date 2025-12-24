@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers\Client;
 
-use App\Models\Cart;
-use App\Models\Order;
-use App\Models\Payment;
-use App\Models\Customer;
-use App\Models\OrderItem;
-use App\Models\Promotion;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use App\Events\OrderCreated;
 use App\Http\Controllers\Controller;
+use App\Models\Cart;
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Payment;
+use App\Models\Promotion;
 use App\Services\Client\CartService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class CheckoutController extends Controller
@@ -211,6 +212,8 @@ class CheckoutController extends Controller
             $cart->items()->delete();
 
             DB::commit();
+
+            broadcast(new OrderCreated($order));
 
             if ($validated['payment_method'] === 'vnpay') {
                 return redirect()->route('client.payment.vnpay', $order->id);

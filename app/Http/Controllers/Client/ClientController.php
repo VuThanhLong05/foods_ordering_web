@@ -72,7 +72,7 @@ class ClientController extends Controller
                         $subQuery->where('name', 'LIKE', '%' . $query . '%')
                             ->orWhere('description', 'LIKE', '%' . $query . '%');
                     });
-                }   
+                }
             }
         ])->withCount('food_items')->orderBy('food_items_count', 'desc');
         //Nếu search thì lấy tất cả danh mục thỏa mãn
@@ -110,7 +110,7 @@ class ClientController extends Controller
             ]);
             $query  = $request->query('query');
             $foodItems = FoodItem::with('category')->where('name', 'LIKE', '%' . $query . '%')->limit(5)->get();
-            
+
             return response()->json([
                 'query' => $request->query,
                 'success' => true,

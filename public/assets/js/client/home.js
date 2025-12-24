@@ -25,7 +25,7 @@
 //                 alert('Thêm vào giỏ hàng thất bại!');
 //             }
 //             // badgeCartCount.textContent = data.cart_item_total_count;
-//             console.log(data);    
+//             console.log(data);
 //         });
 //     });
 

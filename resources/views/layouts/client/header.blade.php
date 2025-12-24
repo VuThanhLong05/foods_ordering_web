@@ -79,9 +79,9 @@
                                         </a>
                                     </li>
 
-                                    <li>
-                                        <hr class="dropdown-divider">
-                                    </li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
 
                                     <li>
                                         <form method="POST" action="{{ route('logout') }}" id="logout-form">
@@ -97,23 +97,20 @@
                             </div>
                         </div>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-primary">
-                            <i class="fas fa-sign-in-alt"></i>
-                            Đăng nhập
-                        </a>
+                    <a href="{{ route('login') }}" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Đăng nhập
+                    </a>
                     @endauth
                 </div>
 
                 <button class="mobile-menu-btn">
                     <i class="fas fa-bars"></i>
                 </button>
-                {{-- Flash Messages --}}
-                {{-- @if(session('message')) --}}
                 <div class=" position-absolute " role="alert" id="flash-message-container">
                     <span id="flash-message"></span>
 
                 </div>
-                {{-- @endif --}}
             </nav>
         </div>
     </div>
