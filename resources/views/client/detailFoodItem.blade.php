@@ -53,14 +53,13 @@
                         @if($foodItem->description)
                         <div class="mb-3">
                             <h6 class="fw-semibold mb-2">Mô tả</h6>
-                            <p class="text-muted small mb-0">{{ $foodItem->description }}</p>
+                            <p class="text-dark small mb-0 fst-italic">{{ $foodItem->description }}</p>
                         </div>
                         @endif
 
-                        <div class="mb-3">
-                            <span class="badge bg-info text-dark px-3 py-2">
-                                <small>{{ $foodItem->category->name ?? 'Chưa phân loại' }}</small>
-                            </span>
+                        <div class="mb-3 d-flex align-items-center text-center">
+                            <h6 class="fw-semibold mb-0">Danh mục:</h6>
+                            <h6 class="ps-2 text-dark small mb-0">{{$foodItem->category->name ?? 'Chưa phân loại' }}</h6>
                         </div>
 
                         @if($foodItem->status == 1)
@@ -206,6 +205,6 @@
 </script>
 
 @endsection
-@push('scripts')
+{{-- @push('scripts')
     <script src="{{ asset('assets/js/client/detailFoodItem/detail.js') }}"></script>
-@endpush
+@endpush --}}
