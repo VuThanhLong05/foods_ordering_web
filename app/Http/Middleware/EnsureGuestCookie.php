@@ -26,6 +26,7 @@ class EnsureGuestCookie
             
             cookie()->queue($cookie_name, $cookie, 60 * 24 * 30);
             $request->cookies->set($cookie_name, $cookie);
+                
         }
         return $next($request);
     }

@@ -138,7 +138,7 @@ class ClientController extends Controller
         $request->validate([
             'name' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255',
-            'phone' => 'nullable|string|max:2',
+            'phone' => 'nullable|string|max:10',
             'address' => 'nullable|string|max:255',
         ]);
         if(Auth::check()){
@@ -150,8 +150,7 @@ class ClientController extends Controller
                 'phone' => $request->input('phone'),
                 'address' => $request->input('address'),
             ]);
-            return redirect()->route('client.profile.index');
         }
-        return redirect()->route('client.profile.index');
+        return redirect()->route('client.profile');
     }
 }

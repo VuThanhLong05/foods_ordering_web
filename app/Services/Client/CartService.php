@@ -41,7 +41,6 @@ class CartService
         }
 
         $customerId = $this->getGuestCustomerId($request);
-
         return Cart::firstOrCreate(['customer_id' => $customerId]);
     }
 

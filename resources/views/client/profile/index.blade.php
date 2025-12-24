@@ -13,7 +13,8 @@
         <div class="row justify-content-between mb-4">
             <div class="col-md-3">
                 <div class="card-box d-flex flex-column justify-content-center align-items-center h-100">
-                    <div class="avatar-placeholder">{{ Str::afterLast($user->name, ' ') }}</div>
+                    <div class="avatar-placeholder">{{ Str::upper(Str::substr(Str::afterLast($user->name, ' '), 0, 1)) }}
+                    </div>
                     <div class="user-name mt-2 fw-bold">{{ $user->name }}</div>
                     <div class="user-handle text-muted small">{{ $user->email }}</div>
                 </div>
@@ -24,9 +25,24 @@
                     <i class="fas fa-pen icon-edit" id="editProfile"></i>
                     <h5 class="section-title">Thông tin cá nhân</h5>
 
-                    <div class="info-item mb-2">
-                        <i class="far fa-envelope me-2"></i>
-                        <span>{{ $user->email }}</span>
+                    <div class="info-item mb-2 justify-content-between">
+                        <div>
+                            <i class="far fa-envelope me-2"></i>
+                            <span>{{ $user->email }}</span>
+                        </div>
+                        <div>
+                            @if(Auth::user()->hasVerifiedEmail()) <span class="text-success"> Đã xác thực </span>
+                            @else
+                                <div class="text-danger d-flex  align-items-center">
+                                    <i class="fas fa-exclamation-triangle me-2 text-danger"></i>
+                                    <form method="POST" action="{{ route('verification.send') }}">
+                                        @csrf
+                                        <button type="submit" style="background-color:#fff; " class="text-danger border-0">Xác thực
+                                            ngay</button>
+                                    </form>
+                                </div>
+                            @endif
+                        </div>
                     </div>
                     <div class="info-item mb-2">
                         <i class="fas fa-phone me-2"></i>
@@ -36,7 +52,7 @@
                     </div>
                     <div class="info-item">
                         <i class="fas fa-location-dot me-2"></i>
-                        <span>{{ $user->address ?? 'Thêm địa chỉ' }}</span>
+                        <span class="{{ !$user->address ? 'text-placeholder' : '' }}">{{ $user->address ?? 'Thêm địa chỉ' }}</span>
                     </div>
                 </div>
             </div>
@@ -55,25 +71,29 @@
                 <div class="card-body px-4 pb-4">
                     <form action="{{ route('client.updateProfile') }}" method="POST">
                         @csrf
-                        @method('put')  
+                        @method('put')
                         <div class="mb-3">
                             <label class="form-label text-muted small">Họ và tên</label>
-                            <input type="text" class="form-control py-2" name="name" value="" style="border-radius: 10px;">
+                            <input type="text" class="form-control py-2" name="name" value="{{ $user->name }}"
+                                style="border-radius: 10px;">
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label text-muted small">Email</label>
-                            <input type="email" name="email" class="form-control py-2" style="border-radius: 10px;">
+                            <input type="email" name="email" class="form-control py-2" value="{{ $user->email }}"
+                                style="border-radius: 10px;">
                         </div>
 
                         <div class="mb-4">
                             <label class="form-label text-muted small">Số điện thoại</label>
-                            <input type="text" name="phone" class="form-control py-2" style="border-radius: 10px;">
+                            <input type="text" name="phone" class="form-control py-2"
+                                value="{{ $user?->phone }}" style="border-radius: 10px;">
                         </div>
 
                         <div class="mb-4">
                             <label class="form-label text-muted small">Địa chỉ</label>
-                            <textarea name="address" type="text" class="form-control py-2" style="border-radius: 10px;"></textarea>
+                            <textarea name="address" type="text" class="form-control py-2"
+                                style="border-radius: 10px;">{{ $user?->address }}</textarea>
                         </div>
 
                         <div class="d-flex justify-content-end">
@@ -87,6 +107,6 @@
             </div>
         </div>
     </div>
-    
+
 
 @endsection

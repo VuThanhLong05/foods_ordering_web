@@ -86,7 +86,7 @@
                         </a>
 
                         <div class="product-content">
-                            <a href="{{ route('client.detailFoodItem', $product->id) }}" class="text-decoration-none">
+                            <a href="{{ route('client.detailFoodItem', $product->slug) }}" class="text-decoration-none">
                                 <h3 class="product-name">{{ $product->name }}</h3>
                             </a>
                             <p class="product-description">{{ $product->description }}</p>
