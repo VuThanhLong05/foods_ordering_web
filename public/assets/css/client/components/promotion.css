@@ -1,0 +1,109 @@
+.coupon-card {
+    display: flex;
+    width: 100%;
+    min-width: 320px; 
+    height: 130px;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+   
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));
+}
+
+
+.coupon-left {
+    width: 30%;
+    background-color: #eddbd9; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #3f2826;
+    font-weight: 800;
+    font-size: 0.9rem;
+    position: relative;
+   
+    border-right: 2px dashed #fff; 
+}
+
+
+.coupon-right {
+    width: 70%;
+    background-color: #fceceb; 
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+}
+
+
+.coupon-left::before, .coupon-left::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background-color: #fff; 
+    border-radius: 50%;
+    right: -8px; 
+    z-index: 1;
+}
+
+.coupon-left::before { top: -8px; }
+.coupon-left::after { bottom: -8px; }
+
+/* Typography */
+.coupon-desc {
+    font-size: 0.95rem;
+    color: #333;
+    font-weight: 500;
+    line-height: 1.4;
+    margin-bottom: 5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* Số dòng muốn hiển thị */
+    -webkit-box-orient: vertical;  
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.coupon-condition {
+    font-size: 0.85rem;
+    color: #dc3545;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+.coupon-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.coupon-date {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+
+.btn-coupon-disabled {
+    background-color: #e9ecef;
+    color: #495057;
+    border: none;
+    padding: 6px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 6px;
+    pointer-events: none; 
+
+}
+.btn-coupon-active {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 6px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 6px;
+}

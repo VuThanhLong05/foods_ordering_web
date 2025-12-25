@@ -31,19 +31,14 @@ class CancelOrderExpired extends Command
         //
         $this->info('Starting checking and cancel expired order without pay after 15 minutes');
         $thresholdDate = Carbon::now()->subMinutes(10);
-        $cancelOrder = Order::whereHas('payment', function (Builder $query){
-            $query->where(function(Builder $q){
-                $q->where('method','VNPAY')
-                ->orWhere('method','momo');
-            });
-              
+        $cancelOrder = Order::whereHas('payment', function (Builder $query) use ($thresholdDate) {
+            $query->where('status', false)->where('created_at', '<', $thresholdDate);
         })
-                ->where('status','pending')
-                ->where('created_at','<',$thresholdDate)
-                ->update([
-                    'status'=>'canceled',
-                    'updated_at' => Carbon::now()
-                ]);
+            ->where('status', 'pending')
+            ->update([
+                'status' => 'canceled',
+                'updated_at' => Carbon::now()
+            ]);
         $this->info("✅ Hoàn tất. Đã hủy thành công $cancelOrder.");
         return Command::SUCCESS;
     }

@@ -7,5 +7,5 @@ export function adminLayout() {
                 flashMessage.remove();
             }, 150);
         }, 5000);
-    }F
+    }
 }

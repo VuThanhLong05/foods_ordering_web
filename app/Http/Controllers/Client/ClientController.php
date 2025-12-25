@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\FoodItem;
+use App\Models\Promotion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
@@ -18,7 +19,8 @@ class ClientController extends Controller
     {
         $categories = Category::paginate(8);
         $products = FoodItem::where('is_featured', true)->orderBy('created_at', 'desc')->where('deleted_at', null)->get();
-        return view('client.index', compact('categories', 'products'));
+        $promotions = Promotion::all();
+        return view('client.index', compact('categories', 'products','promotions'));
     }
 
     public function getMenuFoodItem(Request $request)

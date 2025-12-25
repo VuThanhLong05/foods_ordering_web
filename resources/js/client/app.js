@@ -1,5 +1,4 @@
 import '../bootstrap';
-import { layoutClient } from './layout';
 import { navActive } from './headers/nav';
 import { heroSlider } from './heroSlider';
 import { cartUxHandler } from './cart/cart';
@@ -8,6 +7,7 @@ import { searchBarHandler } from './headers/searchBar';
 import { promotionChecker } from './checkout/checkout';
 import { addToCartHandler } from './addToCart';
 import {profileDetail} from './profile/profile'
+import { handlePromotionPopup } from './components/promotionPopup';
 import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
@@ -23,6 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
     searchBarHandler();
     profileDetail();
     promotionChecker();
-    
+    handlePromotionPopup();
 });
 

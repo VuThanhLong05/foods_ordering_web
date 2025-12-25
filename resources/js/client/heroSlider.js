@@ -1,5 +1,5 @@
 export function heroSlider() {
-      // Hero Slider
+    // Hero Slider
     let currentSlide = 0;
     const slides = document.querySelectorAll('.slide');
     const dots = document.querySelectorAll('.dot');
@@ -58,13 +58,32 @@ export function heroSlider() {
     });
 
     // Product Slider
-    const productTrack = document.getElementById('productTrack');
-    const prevProductBtn = document.getElementById('prevProduct');
-    const nextProductBtn = document.getElementById('nextProduct');
-    let currentProductIndex = 0;
-    const productCardWidth = 345; // 320px + 25px gap
+    const slideWrappers = document.querySelectorAll('.product-slider-wrapper');
 
-    function updateProductSlider() {
+    slideWrappers.forEach(wrapper => {
+        let currentProductIndex = 0;
+        const productCardWidth = 345; // 320px + 25px gap
+        const productTrack = wrapper.querySelector('#productTrack');
+        const prevProductBtn = wrapper.querySelector('#prevProduct');
+        const nextProductBtn = wrapper.querySelector('#nextProduct');
+        nextProductBtn?.addEventListener('click', () => {
+            currentProductIndex++;
+            updateProductSlider(productTrack,productCardWidth,currentProductIndex);
+        });
+
+        prevProductBtn?.addEventListener('click', () => {
+            currentProductIndex--;
+            updateProductSlider(productTrack,productCardWidth,currentProductIndex);
+        });
+
+        // Mobile menu toggle
+        document.querySelector('.mobile-menu-btn')?.addEventListener('click', function () {
+            document.querySelector('.main-nav').classList.toggle('active');
+        });
+
+    })
+
+    function updateProductSlider(productTrack,productCardWidth,currentProductIndex) {
         const maxScroll = productTrack.children.length - Math.floor(productTrack.parentElement.offsetWidth / productCardWidth);
 
         if (currentProductIndex < 0) currentProductIndex = 0;
@@ -73,22 +92,5 @@ export function heroSlider() {
         const translateX = -(currentProductIndex * productCardWidth);
         productTrack.style.transform = `translateX(${translateX}px)`;
     }
-
-    nextProductBtn?.addEventListener('click', () => {
-        currentProductIndex++;
-        updateProductSlider();
-    });
-
-    prevProductBtn?.addEventListener('click', () => {
-        currentProductIndex--;
-        updateProductSlider();
-    });
-
-    // Mobile menu toggle
-    document.querySelector('.mobile-menu-btn')?.addEventListener('click', function () {
-        document.querySelector('.main-nav').classList.toggle('active');
-    });
-
-    
 
 }
