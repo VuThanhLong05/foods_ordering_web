@@ -11,36 +11,90 @@ class DashboardController extends Controller
     public function dashboard()
     {
         /* =========================
-         | 1. TỔNG QUAN
+         | 0. LỌC THỜI GIAN
+         ========================= */
+
+        $fromDate = request('from_date');
+        $toDate   = request('to_date');
+
+        // Nếu không chọn → mặc định 30 ngày
+        if (!$fromDate || !$toDate) {
+            $fromDate = now()->subDays(30)->toDateString();
+            $toDate   = now()->toDateString();
+        }
+
+        /* =========================
+         | 1. TỔNG QUAN (THEO FILTER)
          ========================= */
 
         // Tổng số đơn
-        $totalOrders = Order::count();
+        $totalOrders = Order::whereBetween('placed_at', [
+                $fromDate . ' 00:00:00',
+                $toDate . ' 23:59:59'
+            ])->count();
 
         // Tổng doanh thu (chỉ đơn hoàn tất)
-        $totalRevenue = Order::where('status', 'finished')->sum('total');
+        $totalRevenue = Order::where('status', 'finished')
+            ->whereBetween('placed_at', [
+                $fromDate . ' 00:00:00',
+                $toDate . ' 23:59:59'
+            ])
+            ->sum('total');
 
-        // Đơn hôm nay
+        // Giá trị đơn hàng trung bình (AOV)
+        $avgOrderValue = Order::where('status', 'finished')
+            ->whereBetween('placed_at', [
+                $fromDate . ' 00:00:00',
+                $toDate . ' 23:59:59'
+            ])
+            ->avg('total');
+
+        /* =========================
+         | 2. TỶ LỆ HỦY ĐƠN
+         ========================= */
+
+        // Số đơn bị hủy
+        $canceledOrders = Order::where('status', 'canceled')
+            ->whereBetween('placed_at', [
+                $fromDate . ' 00:00:00',
+                $toDate . ' 23:59:59'
+            ])
+            ->count();
+
+        // Tỷ lệ hủy (%)
+        $cancelRate = $totalOrders > 0
+            ? round(($canceledOrders / $totalOrders) * 100, 2)
+            : 0;
+
+        /* =========================
+         | 3. HIỆU SUẤT HÔM NAY
+         | (KHÔNG PHỤ THUỘC FILTER)
+         ========================= */
+
         $todayOrders = Order::whereDate('placed_at', today())->count();
 
-        // Doanh thu hôm nay
         $todayRevenue = Order::where('status', 'finished')
             ->whereDate('placed_at', today())
             ->sum('total');
 
-        // Giá trị đơn hàng trung bình
-        $avgOrderValue = Order::where('status', 'finished')->avg('total');
-
         /* =========================
-         | 2. THỐNG KÊ ĐƠN HÀNG
+         | 4. ĐƠN HÀNG THEO TRẠNG THÁI
          ========================= */
 
-        // Số đơn theo trạng thái
-        $ordersByStatus = Order::select('status', DB::raw('COUNT(*) as total'))
+        $ordersByStatus = Order::whereBetween('placed_at', [
+                $fromDate . ' 00:00:00',
+                $toDate . ' 23:59:59'
+            ])
+            ->select('status', DB::raw('COUNT(*) as total'))
             ->groupBy('status')
             ->pluck('total', 'status');
+            // dd($ordersByStatus);
 
-        // Số đơn 7 ngày gần nhất
+        /* =========================
+         | 5. XU HƯỚNG 7 NGÀY
+         ========================= */
+
+        // Đơn 7 ngày gần nhất
         $ordersLast7Days = Order::select(
                 DB::raw('DATE(placed_at) as date'),
                 DB::raw('COUNT(*) as total')
@@ -49,10 +103,6 @@ class DashboardController extends Controller
             ->groupBy('date')
             ->orderBy('date')
             ->get();
-
-        /* =========================
-         | 3. DOANH THU
-         ========================= */
 
         // Doanh thu 7 ngày gần nhất
         $revenueLast7Days = Order::select(
@@ -65,7 +115,10 @@ class DashboardController extends Controller
             ->orderBy('date')
             ->get();
 
-        // Doanh thu theo tháng (12 tháng)
+        /* =========================
+         | 6. DOANH THU 12 THÁNG
+         ========================= */
+
         $revenueByMonth = Order::select(
                 DB::raw('YEAR(placed_at) as year'),
                 DB::raw('MONTH(placed_at) as month'),
@@ -79,44 +132,33 @@ class DashboardController extends Controller
             ->get();
 
         /* =========================
-         | 4. KHÁCH HÀNG
+         | 7. LOẠI KHÁCH HÀNG
          ========================= */
 
-        // Phân biệt user & khách vãng lai
-        $customerTypeStats = Order::select(
-                DB::raw("
-                    CASE
-                        WHEN user_id IS NOT NULL THEN 'user'
-                        ELSE 'guest'
-                    END as customer_type
-                "),
+        $customerTypeStats = Order::where('status', 'finished')
+            ->whereBetween('placed_at', [
+                $fromDate . ' 00:00:00',
+                $toDate . ' 23:59:59'
+            ])
+            ->select(
+                DB::raw("CASE WHEN user_id IS NOT NULL THEN 'user' ELSE 'guest' END as customer_type"),
                 DB::raw('COUNT(*) as total_orders'),
                 DB::raw('SUM(total) as revenue')
             )
-            ->where('status', 'finished')
             ->groupBy('customer_type')
             ->get();
-
-        // dd() để debug nếu cần
-        // dd(compact(
-        //     'totalOrders',
-        //     'totalRevenue',
-        //     'todayOrders',
-        //     'todayRevenue',
-        //     'avgOrderValue',
-        //     'ordersByStatus',
-        //     'ordersLast7Days',
-        //     'revenueLast7Days',
-        //     'revenueByMonth',
-        //     'customerTypeStats'
-        // ));
+        // dd($customerTypeStats);
 
         return view('admin.dashboard', compact(
+            'fromDate',
+            'toDate',
             'totalOrders',
             'totalRevenue',
+            'avgOrderValue',
+            'canceledOrders',
+            'cancelRate',
             'todayOrders',
             'todayRevenue',
-            'avgOrderValue',
             'ordersByStatus',
             'ordersLast7Days',
             'revenueLast7Days',

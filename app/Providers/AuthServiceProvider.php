@@ -25,7 +25,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected $policies = [
         User::class => UserPolicy::class,
-        Order::class => OrderPolicy::class,
+        // Order::class => OrderPolicy::class,
         // Food::class => AdminPolicy::class,
     ];
     public function boot(): void
