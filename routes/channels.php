@@ -18,3 +18,9 @@ Broadcast::channel('orders.user.{userId}', function ($user, $userId) {
 Broadcast::channel('admin.orders', function ($user) {
     return $user && $user->role === 'admin' || $user->role === 'owner';
 });
+
+// Chat channels
+Broadcast::channel('chat.conversation.{conversationId}', function ($user, $conversationId) {
+    return true; // sau này có thể check quyền chi tiết
+});
+

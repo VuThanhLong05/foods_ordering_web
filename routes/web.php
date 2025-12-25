@@ -9,12 +9,14 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\CheckoutController;
 use App\Http\Controllers\Client\ClientController;
 use App\Http\Controllers\Client\OrderClientController;
 use App\Http\Controllers\Client\PaymentController;
 use Illuminate\Support\Facades\Route;
+
 
 
 
@@ -31,6 +33,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+// Chat routes
+Route::post('/chat/send', [ChatController::class, 'send']);
 
 // Admin
 Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(function () {
@@ -128,7 +133,7 @@ Route::prefix('/')->name('client.')->group(function () {
     Route::get('live-search', [ClientController::class, 'liveSearch'])->name('liveSearch');
     Route::get('profile', [ClientController::class, 'profile'])->name('profile');
     Route::put('update-profile', [ClientController::class, 'updateProfile'])->name('updateProfile');
-    
+
 
     Route::prefix('cart')->name('cart.')->group(function () {
         Route::get('/', [CartController::class, 'index'])->name('index');

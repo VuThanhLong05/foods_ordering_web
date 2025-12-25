@@ -12,7 +12,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -25,6 +25,7 @@
 
     {{-- Custom client CSS --}}
     <link rel="stylesheet" href="{{ asset('assets/css/client/layout.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/client/chat.css') }}">
 
     @php
     $guestCustomerId = null;
@@ -51,6 +52,31 @@
     </main>
 
     @include('layouts.client.footer')
+
+    {{-- Floating Chat Button --}}
+    <div id="chat-float-btn">
+        <i class="bi bi-chat-dots-fill"></i>
+    </div>
+
+    {{-- Chat Box --}}
+    <div id="chat-box" class="chat-hidden">
+        <div class="chat-header">
+            <span>Hỗ trợ khách hàng</span>
+            <button id="chat-close">×</button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages">
+            {{-- tin nhắn render bằng JS --}}
+        </div>
+
+        <form id="chat-form" class="chat-form">
+            <input id="chat-input" type="text" placeholder="Nhập tin nhắn..." autocomplete="off" required>
+            <button type="submit">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+    </div>
+
 
     {{-- Bootstrap JS --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
