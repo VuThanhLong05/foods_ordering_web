@@ -5,14 +5,15 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Notifications\VerifyEmailQueued;  //verify user register if use
-use Illuminate\Contracts\Auth\MustVerifyEmail;//verify user register if use
+// use App\Notifications\VerifyEmailQueued;  //verify user register if use
+// use Illuminate\Contracts\Auth\MustVerifyEmail;//verify user register if use
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable 
+// implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
@@ -71,9 +72,9 @@ class User extends Authenticatable implements MustVerifyEmail
      *
      * @return void
      */
-   public function sendEmailVerificationNotification() //verify user register if use
-    {
-        // Sử dụng VerifyEmailQueued thay vì notification mặc định
-        $this->notify(new VerifyEmailQueued); 
-    }
+//    public function sendEmailVerificationNotification() //verify user register if use
+//     {
+//         // Sử dụng VerifyEmailQueued thay vì notification mặc định
+//         $this->notify(new VerifyEmailQueued); 
+//     }
 }

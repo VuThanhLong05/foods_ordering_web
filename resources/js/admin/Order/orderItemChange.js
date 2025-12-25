@@ -3,7 +3,7 @@ export function orderItemChange() {
     const orderStatus = document.getElementById('order-status');
     const paymentStatus = document.getElementById('payment-status');
 
-    orderStatus.addEventListener('change', function () {
+    orderStatus?.addEventListener('change', function () {
         const status = this.value;
         console.log(status);
 
@@ -22,7 +22,7 @@ export function orderItemChange() {
         const confirmBtn = form.querySelector(".btn-confirm-update");
 
         // 1. Logic kiểm tra thay đổi khi người dùng nhập số
-        input.addEventListener("input", function () {
+        input?.addEventListener("input", function () {
             const currentValue = parseInt(this.value);
             console.log("current" + currentValue);
             console.log("origin" + originalQuantity);
@@ -37,7 +37,7 @@ export function orderItemChange() {
         // 2. Logic cho nút TĂNG/GIẢM
 
         // Lắng nghe nút Tăng (class .btn-increment)
-        form.querySelector(".btn-increment").addEventListener(
+        form.querySelector(".btn-increment")?.addEventListener(
             "click",
             function () {
                 input.value = parseInt(input.value) + 1;
@@ -47,7 +47,7 @@ export function orderItemChange() {
         );
 
         // Lắng nghe nút Giảm (class .btn-decrement)
-        form.querySelector(".btn-decrement").addEventListener(
+        form.querySelector(".btn-decrement")?.addEventListener(
             "click",
             function () {
                 let currentValue = parseInt(input.value);
@@ -69,7 +69,7 @@ export function orderItemChange() {
         currency: "VND",
     });
 
-    categorySelect.addEventListener("change", async function () {
+    categorySelect?.addEventListener("change", async function () {
         const categoryId = this.value;
         foodItemSelect.innerText = "-- Đang tải món ăn --";
         foodItemSelect.disabled = true;

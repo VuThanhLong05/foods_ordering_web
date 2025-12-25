@@ -316,6 +316,4 @@
 
 </div>
 @endsection
-@push('scripts')
-<script src="{{ asset('assets/js/admin/Order/orderItemChange.js') }}"></script>
-@endpush
+

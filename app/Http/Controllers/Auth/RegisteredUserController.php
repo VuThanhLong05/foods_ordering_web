@@ -41,10 +41,10 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
-        SendWelcomeEmailJob::dispatch($user);
         event(new Registered($user));
         Auth::login($user);
-        return redirect(route('dashboard', absolute: false));
+        SendWelcomeEmailJob::dispatch($user);
+        return redirect(route('client.home', absolute: false));
 
 
     }

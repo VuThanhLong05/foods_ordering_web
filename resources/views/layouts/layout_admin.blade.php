@@ -55,6 +55,8 @@
 
     {{-- Custom JS --}}
     <script src="{{ asset('assets/js/admin/layout.js') }}"></script>
+    @vite(['resources/js/admin/app.js'])
+
     @stack('scripts')
 </body>
 
