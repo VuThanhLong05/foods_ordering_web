@@ -10,6 +10,10 @@ import {profileDetail} from './profile/profile'
 import { handlePromotionPopup } from './components/promotionPopup';
 import Alpine from 'alpinejs';
 
+// Chat client
+import "./chat/chat-ui";
+import "./chat/chat";
+
 window.Alpine = Alpine;
 
 Alpine.start();

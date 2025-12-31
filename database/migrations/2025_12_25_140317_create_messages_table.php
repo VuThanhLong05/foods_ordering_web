@@ -13,11 +13,15 @@ return new class extends Migration
     {
         Schema::create('messages', function (Blueprint $table) {
             $table->id();
+
             $table->foreignId('conversation_id')->constrained()->cascadeOnDelete();
-            $table->string('sender_type'); // admin | user | guest
+
+            $table->enum('sender_type', ['admin', 'user', 'customer']);
             $table->unsignedBigInteger('sender_id')->nullable();
-            $table->text('content');
+
+            $table->text('content')->nullable();
             $table->boolean('is_read')->default(false);
+
             $table->timestamps();
         });
     }

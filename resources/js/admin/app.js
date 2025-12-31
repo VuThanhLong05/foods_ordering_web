@@ -4,6 +4,7 @@ import {createFoodItem} from './foodItem/create';
 import {editFoodItem} from './foodItem/edit';
 import { orderItemChange } from './Order/orderItemChange';
 import Alpine from 'alpinejs';
+import "./chat/chat";
 
 window.Alpine = Alpine;
 Alpine.start();

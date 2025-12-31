@@ -11,7 +11,8 @@ class Message extends Model
         'sender_type',
         'sender_id',
         'content',
-        'is_read'
+        'is_read',
+        'image',
     ];
 
     public function conversation()

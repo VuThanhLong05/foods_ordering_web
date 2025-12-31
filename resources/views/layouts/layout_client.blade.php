@@ -27,17 +27,8 @@
     <link rel="stylesheet" href="{{ asset('assets/css/client/layout.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/client/chat.css') }}">
 
-    @php
-    $guestCustomerId = null;
-    if (!Auth::check()) {
-    $customer = \App\Models\Customer::where('guest_cookie',request()->cookie('guest_cookie'))->first();
-    $guestCustomerId = $customer?->id;
-    }
-    @endphp
-
     <script>
         window.AUTH_USER_ID = @json(Auth::id());
-        window.GUEST_CUSTOMER_ID = @json($guestCustomerId);
     </script>
 
     @vite(['resources/js/app.js'])
@@ -51,32 +42,15 @@
         @yield('content')
     </main>
 
-    @include('layouts.client.footer')
-
     {{-- Floating Chat Button --}}
     <div id="chat-float-btn">
         <i class="bi bi-chat-dots-fill"></i>
     </div>
 
     {{-- Chat Box --}}
-    <div id="chat-box" class="chat-hidden">
-        <div class="chat-header">
-            <span>Hỗ trợ khách hàng</span>
-            <button id="chat-close">×</button>
-        </div>
+    @include('layouts.client.chat')
 
-        <div id="chat-messages" class="chat-messages">
-            {{-- tin nhắn render bằng JS --}}
-        </div>
-
-        <form id="chat-form" class="chat-form">
-            <input id="chat-input" type="text" placeholder="Nhập tin nhắn..." autocomplete="off" required>
-            <button type="submit">
-                <i class="bi bi-send-fill"></i>
-            </button>
-        </form>
-    </div>
-
+    @include('layouts.client.footer')
 
     {{-- Bootstrap JS --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -86,6 +60,7 @@
     {{--
     <script src="{{ asset('assets/js/client/layout.js') }}"></script> --}}
     <span class="back-drop" style=""></span>
+    {{-- Import Chat JS --}}
     @vite(['resources/js/client/app.js'])
 
     @stack('scripts')

@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\AdminChatController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -9,13 +9,15 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\ChatController;
 use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\CheckoutController;
+use App\Http\Controllers\Client\ClientChatController;
 use App\Http\Controllers\Client\ClientController;
 use App\Http\Controllers\Client\OrderClientController;
 use App\Http\Controllers\Client\PaymentController;
+use App\Http\Middleware\EnsureGuestCookie;
 use Illuminate\Support\Facades\Route;
+
 
 
 
@@ -34,13 +36,17 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// Chat routes
-Route::post('/chat/send', [ChatController::class, 'send']);
-
 // Admin
 Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(function () {
 
     Route::get('/', [DashboardController::class, 'dashboard'])->name('dashboard');
+
+    Route::prefix('chat')->name('chat.')->group(function () {
+        Route::get('/', [AdminChatController::class, 'index'])->name('index');
+        Route::get('{conversation}', [AdminChatController::class, 'show'])->name('show');
+        Route::post('send', [AdminChatController::class, 'send'])->name('send');
+        Route::delete('/conversations/{conversation}', [AdminChatController::class, 'destroy'])->name('destroy');
+    });
 
     Route::prefix('category')->name('category.')->group(function () {
         Route::get('/', [CategoryController::class, 'index'])->name('index');
@@ -124,7 +130,15 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     });
 });
 
+// Client
 Route::prefix('/')->name('client.')->group(function () {
+
+    // Chat Routes (Public/Guest accessible)
+    Route::prefix('/chat')->middleware([EnsureGuestCookie::class])->name('chat.')->group(function () {
+        Route::get('/history', [ClientChatController::class, 'history'])->name('history');
+        Route::post('/send', [ClientChatController::class, 'send'])->name('send');
+        Route::get('/orders', [ClientChatController::class, 'getOrders'])->name('orders');
+    });
 
     Route::get('/', [ClientController::class, 'home'])->name('home');
     Route::get('/menuFoodItem', [ClientController::class, 'getMenuFoodItem'])->name('menuFoodItem');

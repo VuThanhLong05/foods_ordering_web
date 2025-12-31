@@ -86,3 +86,38 @@
     padding: 0 14px;
     border-radius: 6px;
 }
+
+.back-drop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.25);
+    display: none;
+    z-index: 9998;
+}
+
+.back-drop.active {
+    display: block;
+}
+
+#chat-box {
+    z-index: 9999;
+}
+
+.chat-hidden {
+    display: none !important;
+}
+
+.chat-image-wrapper {
+    max-width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.chat-image-wrapper img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    max-height: 260px;
+    object-fit: contain; /* quan trọng */
+}
+

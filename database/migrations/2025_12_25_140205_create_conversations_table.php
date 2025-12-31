@@ -13,9 +13,17 @@ return new class extends Migration
     {
         Schema::create('conversations', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('user_id')->nullable();      // khách login
-            $table->unsignedBigInteger('customer_id')->nullable();  // khách vãng lai
-            $table->unsignedBigInteger('admin_id')->nullable();     // admin phụ trách
+
+            // Khách
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('customer_id')->nullable()->constrained()->nullOnDelete();
+
+            // Gắn đơn
+            $table->foreignId('order_id')->nullable()->constrained()->nullOnDelete();
+
+            $table->enum('status', ['open', 'closed'])->default('open');
+            $table->timestamp('last_message_at')->nullable();
+
             $table->timestamps();
         });
     }
