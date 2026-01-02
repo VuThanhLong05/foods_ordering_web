@@ -29,12 +29,13 @@
 
     <script>
         window.AUTH_USER_ID = @json(Auth::id());
+        window.GUEST_COOKIE = @json(request()->cookie('guest_cookie'));
     </script>
 
     @vite(['resources/js/app.js'])
 </head>
 
-<body>
+<body data-page="@yield('page')">
 
     @include('layouts.client.header')
 

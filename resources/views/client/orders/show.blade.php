@@ -3,9 +3,9 @@
 @section('title', 'Chi tiết đơn hàng')
 
 <link rel="stylesheet" href="{{ asset('assets/css/client/order/show.css') }}">
-
+@section('page', 'order-show')
 @section('content')
-<div class="container py-4" data-order-id="{{ $order->id }}">
+<div class="container py-4" data-order-id="{{ $order->id }}" data-page="order-show">
     <div class="row justify-content-center">
         <div class="col-lg-10">
             <div class="d-flex justify-content-between align-items-center mb-3">

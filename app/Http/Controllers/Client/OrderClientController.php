@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Client;
 
-use App\Events\OrderStatusUpdated;
+use App\Events\Order\OrderStatusUpdated;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\CartItem;

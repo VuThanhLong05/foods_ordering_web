@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Events\OrderStatusUpdated;
-use App\Events\OrderUpdated;
+use App\Events\Order\OrderStatusUpdated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OrderItemRequest;
 use App\Http\Requests\OrderRequest;

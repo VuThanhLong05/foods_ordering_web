@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Events;
+namespace App\Events\Order;
 
 use App\Models\Order;
 use Illuminate\Broadcasting\Channel;
@@ -30,18 +30,24 @@ class OrderStatusUpdated implements ShouldBroadcastNow
     {
         $channels = [];
 
+        // User login → PRIVATE channel
         if ($this->order->user_id) {
-            $channels[] = new PrivateChannel('orders.user.' . $this->order->user_id);
+            $channels[] = new PrivateChannel(
+                'orders.user.' . $this->order->user_id
+            );
         }
 
-        if ($this->order->customer_id) {
-            //Guest dùng PUBLIC channel
-            $channels[] = new Channel('orders.guest.' . $this->order->customer_id);
+        // Guest → PUBLIC channel + guest_cookie
+        if ($this->order->customer?->guest_cookie) {
+            $channels[] = new Channel(
+                'orders.guest.' . $this->order->customer->guest_cookie
+            );
         }
 
+        // Admin
         $channels[] = new PrivateChannel('admin.orders');
 
-        return array_filter($channels);
+        return $channels;
     }
 
     public function broadcastAs(): string

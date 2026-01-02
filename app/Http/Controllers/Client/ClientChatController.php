@@ -30,10 +30,7 @@ class ClientChatController extends Controller
             $conversation = Conversation::where('user_id', $user->id)->first();
         } elseif ($guestCookie) {
             // Nếu là khách vãng lai: Tìm theo Cookie
-            // Bước quan trọng: Đảm bảo Customer tồn tại
-            $customer = Customer::firstOrCreate(
-                ['guest_cookie' => $guestCookie],
-            );
+            $customer = Customer::where('guest_cookie', $guestCookie)->firstOrFail();
 
             $conversation = Conversation::where('customer_id', $customer->id)->first();
         }

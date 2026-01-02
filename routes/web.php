@@ -149,7 +149,7 @@ Route::prefix('/')->name('client.')->group(function () {
     Route::put('update-profile', [ClientController::class, 'updateProfile'])->name('updateProfile');
 
 
-    Route::prefix('cart')->name('cart.')->group(function () {
+    Route::prefix('cart')->middleware([EnsureGuestCookie::class])->name('cart.')->group(function () {
         Route::get('/', [CartController::class, 'index'])->name('index');
         Route::post('/add', [CartController::class, 'add'])->name('add');
         Route::put('/item/{id}', [CartController::class, 'update'])->name('update');
@@ -163,7 +163,7 @@ Route::prefix('/')->name('client.')->group(function () {
         Route::post('/store', [CheckoutController::class, 'store'])->name('store');
     });
 
-    Route::prefix('order')->name('order.')->group(function () {
+    Route::prefix('order')->middleware([EnsureGuestCookie::class])->name('order.')->group(function () {
         Route::get('/', [OrderClientController::class, 'index'])->name('index');
         Route::get('/{id}', [OrderClientController::class, 'show'])->name('show');
         Route::put('/orders/{id}/cancel', [OrderClientController::class, 'cancel'])->name('cancel');
