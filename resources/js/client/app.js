@@ -13,6 +13,21 @@ import { handleBackDropClose } from './utilities/backDropClose';
 
 import Alpine from 'alpinejs';
 
+// Chat client
+import "./chat/chat-ui";
+import "./chat/chat";
+
+// Client realtime (index + show)
+if (document.body.dataset.page === "order-index") {
+    import("./orderRealtime/order-index-realtime");
+}
+
+if (document.body.dataset.page === "order-show") {
+    import("./orderRealtime/order-show-realtime");
+}
+
+import("./orderRealtime/order-realtime-core");
+
 window.Alpine = Alpine;
 
 // Alpine.start();

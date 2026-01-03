@@ -47,6 +47,11 @@
                 <i class="bi bi-bag"></i> Đơn hàng
             </a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('admin.chat.index') }}">
+                <i class="bi bi-chat-dots-fill"></i> Liên hệ
+            </a>
+        </li>
         <!-- <li class="nav-item">
             <a class="nav-link" href="#">
                 <i class="bi bi-pencil-square"></i> Đơn đăng ký

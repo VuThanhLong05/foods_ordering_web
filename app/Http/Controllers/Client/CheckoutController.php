@@ -79,18 +79,20 @@ class CheckoutController extends Controller
         DB::beginTransaction();
 
         try {
-            $customer = Customer::updateOrCreate(
-                [
-                    'email' => $validated['email'],
-                    
-                ],
-                [
-                    'name' => $validated['name'] ?? 'Khách vãng lai',
-                    'email' => $validated['email'] ?? null,
-                    'phone' => $validated['phone'] ?? null,
-                    'guest_cookie' => $request->cookie('guest_cookie'),
-                ]
-            );
+            if (Auth::check()) {
+                $customer = Auth::user();
+            } else {
+                $customer = Customer::where(
+                    'guest_cookie',
+                    $request->cookie('guest_cookie')
+                )->firstOrFail();
+
+                $customer->update([
+                    'name'  => $validated['name'] ?? $customer->name,
+                    'email' => $validated['email'] ?? $customer->email,
+                    'phone' => $validated['phone'] ?? $customer->phone,
+                ]);
+            }
 
             $subtotal = $items->sum(
                 fn($item) =>
@@ -260,7 +262,8 @@ class CheckoutController extends Controller
                 ]);
             }
             $customer = Customer::where(
-                'guest_cookie' , $request->cookie('guest_cookie'),
+                'guest_cookie',
+                $request->cookie('guest_cookie'),
             )->first();
             $subtotal = $items->sum(
                 fn($item) =>
@@ -317,10 +320,10 @@ class CheckoutController extends Controller
                     ->count();
 
                 if ($usedCountByUser >= $promotion->usage_limit_per_user) {
-                     return response()->json([
-                    'valid' => false,
-                    'message' => 'Bạn đã sử dụng mã giảm giá này quá số lần cho phép',
-                ]);
+                    return response()->json([
+                        'valid' => false,
+                        'message' => 'Bạn đã sử dụng mã giảm giá này quá số lần cho phép',
+                    ]);
                 }
             }
 
@@ -343,7 +346,7 @@ class CheckoutController extends Controller
                     'type' => $promotion->type,
                     'discount' => $discount,
                     'total' => $subtotal - $discount
-                    
+
                 ],
             ]);
         } catch (\Throwable $e) {

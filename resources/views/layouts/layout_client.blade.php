@@ -12,7 +12,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -25,30 +25,31 @@
 
     {{-- Custom client CSS --}}
     <link rel="stylesheet" href="{{ asset('assets/css/client/layout.css') }}">
-
-    @php
-    $guestCustomerId = null;
-    if (!Auth::check()) {
-    $customer = \App\Models\Customer::where('guest_cookie',request()->cookie('guest_cookie'))->first();
-    $guestCustomerId = $customer?->id;
-    }
-    @endphp
+    <link rel="stylesheet" href="{{ asset('assets/css/client/chat.css') }}">
 
     <script>
         window.AUTH_USER_ID = @json(Auth::id());
-        window.GUEST_CUSTOMER_ID = @json($guestCustomerId);
+        window.GUEST_COOKIE = @json(request()->cookie('guest_cookie'));
     </script>
 
     @vite(['resources/js/app.js'])
 </head>
 
-<body>
+<body data-page="@yield('page')">
 
     @include('layouts.client.header')
 
     <main class="main-content">
         @yield('content')
     </main>
+
+    {{-- Floating Chat Button --}}
+    <div id="chat-float-btn">
+        <i class="bi bi-chat-dots-fill"></i>
+    </div>
+
+    {{-- Chat Box --}}
+    @include('layouts.client.chat')
 
     @include('layouts.client.footer')
 
@@ -59,6 +60,7 @@
     <div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100">
     </div>
     <span class="back-drop" style=""></span>
+    {{-- Import Chat JS --}}
     @vite(['resources/js/client/app.js'])
 
     @stack('scripts')

@@ -19,7 +19,7 @@ window.Echo = new Echo({
     forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'http') === 'https',
     enabledTransports: ['ws', 'wss'],
 
-    // 🔥 BẮT BUỘC CHO PRIVATE CHANNEL
+    // BẮT BUỘC CHO PRIVATE CHANNEL
     withCredentials: true,
 
     authEndpoint: '/broadcasting/auth',

@@ -7,27 +7,39 @@ use App\Models\Customer;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Illuminate\Support\Facades\Auth;
 
 class EnsureGuestCookie
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
     public function handle(Request $request, Closure $next): Response
     {
-        $cookie_name = 'guest_cookie';
-        if (!$request->cookie($cookie_name)) {
-            $cookie = Str::uuid()->toString();
-            $customer = Customer::create([
-                'guest_cookie' => $cookie
-            ]);
-            
-            cookie()->queue($cookie_name, $cookie, 60 * 24 * 30);
-            $request->cookies->set($cookie_name, $cookie);
-                
+        if (Auth::check()) {
+            return $next($request);
         }
+
+        $cookieName = 'guest_cookie';
+        $cookie = $request->cookie($cookieName);
+
+        if (!$cookie) {
+            $cookie = (string) Str::uuid();
+
+            cookie()->queue(
+                cookie(
+                    $cookieName,
+                    $cookie,
+                    60 * 24 * 30,
+                    null,
+                    null,
+                    false,
+                    true
+                )
+            );
+        }
+
+        Customer::firstOrCreate([
+            'guest_cookie' => $cookie,
+        ]);
+
         return $next($request);
     }
 }
