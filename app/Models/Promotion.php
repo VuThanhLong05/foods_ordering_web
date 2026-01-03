@@ -31,4 +31,8 @@ class Promotion extends Model
         'ends_at' => 'date',
         'active' => 'boolean',
     ];
+    public function order()
+    {
+        return $this->hasOne(Order::class);
+    }
 }

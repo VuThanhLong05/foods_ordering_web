@@ -6,6 +6,22 @@
 .text-orange {
     color: var(--orange-primary) !important;
 }
+.product-sold-count{
+    color: var(--text-light);
+    text-decoration: underline;
+}
+.product-sold-count + .product-sold-count {
+    padding: 0 10px 0 10px;
+    
+}
+.product-sold-count + .product-sold-count::before{
+    content: '';
+    display: absolute;
+    width: 10px;
+    height: 10px;
+    border-right: #6c757d 1px solid;
+    margin-right: 10px;
+}
 
 .btn-orange {
     background-color: var(--orange-primary) !important;
@@ -26,6 +42,7 @@
 .border-orange {
     border-color: var(--orange-primary) !important;
 }
+
 
 /* Food card hover effects */
 .food-card {
@@ -48,7 +65,7 @@
 
 /* Title hover effect */
 .food-title {
-    min-height: 36px;
+    height: fit-content;
     overflow: hidden;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -74,6 +91,16 @@
 * {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+/* Review*/
+.star-btn{
+    height: 2rem;
+    background-color: white;
+    border: 0;
+}
+.star-btn-active{
+    color: var(--primary);
+    border: 1px var(--primary) solid !important;
 }
 
 /* Pagination styling */

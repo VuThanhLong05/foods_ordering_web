@@ -147,6 +147,7 @@ Route::prefix('/')->name('client.')->group(function () {
     Route::prefix('order')->name('order.')->group(function () {
         Route::get('/', [OrderClientController::class, 'index'])->name('index');
         Route::get('/{id}', [OrderClientController::class, 'show'])->name('show');
+        Route::post('/review/{id}', [OrderClientController::class, 'review'])->name('review');
         Route::put('/orders/{id}/cancel', [OrderClientController::class, 'cancel'])->name('cancel');
         Route::post('/orders/{id}/reorder', [OrderClientController::class, 'reorder'])->name('reorder');
     });

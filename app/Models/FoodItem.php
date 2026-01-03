@@ -36,6 +36,10 @@ class FoodItem extends Model
         'category_id',
         'status',
         'slug',
+        'review_count',
+        'sold_count',
+        'rating',
+
     ];
     protected $casts = [
         'updated_at' => 'datetime',

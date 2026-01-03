@@ -251,7 +251,7 @@
 
         <div class="footer">
             <p class="center-text">Chung toi rat mong cho nhan duoc su danh gia cua ban! Hen gap lai ban vao mot ngay khong xa!</p>
-            <p class="center-text link-text">www.FoodHubfoods.com</p>
+            <p class="center-text link-text">www.FoodHub.com</p>
         </div>
 
     </div>

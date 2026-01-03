@@ -8,13 +8,17 @@ import { promotionChecker } from './checkout/checkout';
 import { addToCartHandler } from './addToCart';
 import {profileDetail} from './profile/profile'
 import { handlePromotionPopup } from './components/promotionPopup';
+import { reviewHandle } from './orderDetail/orderDetail';
+import { handleBackDropClose } from './utilities/backDropClose';
+
 import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
 
-Alpine.start();
+// Alpine.start();
 
 document.addEventListener('DOMContentLoaded', () => {
+    handleBackDropClose();
     heroSlider();
     navActive();
     addToCartHandler();
@@ -24,5 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     profileDetail();
     promotionChecker();
     handlePromotionPopup();
+    reviewHandle();
+    
 });
 

@@ -107,9 +107,8 @@
                 <button class="mobile-menu-btn">
                     <i class="fas fa-bars"></i>
                 </button>
-                <div class=" position-absolute " role="alert" id="flash-message-container">
+                <div class=" position-absolute top-100 p-3" id="flash-message-container">
                     <span id="flash-message"></span>
-
                 </div>
             </nav>
         </div>
@@ -128,12 +127,10 @@
                 <li><a href="{{ route('client.order.index') }}"
                         class="{{ request()->routeIs('client.order.*') ? 'active' : '' }}"><i class="fas fa-store"></i>
                         Đơn hàng</a></li>
-                <li><a href="#"><i class="fas fa-newspaper"></i> Tin tức</a></li>
-                <li><a href="#"><i class="fas fa-phone-alt"></i> Liên hệ</a></li>
+                <li><a href="#"><i class="fas fa-drumstick-bite"></i> Sản phẩm nổi bật</a></li>
+                {{-- <li><a href="#"><i class="fas fa-phone-alt"></i> Liên hệ</a></li> --}}
             </ul>
         </div>
     </nav>
 </header>
-{{-- @push('scripts')
-<script src="{{ asset('assets/js/client/search/searchBar.js') }}"></script>
-@endpush --}}
+

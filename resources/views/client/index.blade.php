@@ -43,13 +43,8 @@
         </div>
     </section>
     <section>
-       <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">
-                    <i class="fas fa-drumstick-bite"></i>
-                    Phiếu giảm giá
-                </h2>
-            </div>
+       <div class="container pt-5">
+           
             <x-promotion :promotions="$promotions" />
        </div>
 
@@ -64,7 +59,7 @@
                 </h2>
             </div>
 
-            <div class="product-slider-wrapper">
+            <div class="product-slider-wrapper" data-slider-count="{{ $products->count() }}" data-slider-width = "325">
                 <button class="product-slider-nav prev" id="prevProduct">
                     <i class="fas fa-chevron-left"></i>
                 </button>
@@ -95,8 +90,18 @@
                                 </a>
 
                                 <div class="product-content">
-                                    <a href="{{ route('client.detailFoodItem', $product->slug) }}" class="text-decoration-none">
+                                    <a href="{{ route('client.detailFoodItem', $product->slug) }}" 
+                                        class="text-decoration-none d-flex flex-column justify-content-between mb-2 py-2 border-bottom">
                                         <h3 class="product-name">{{ $product->name }}</h3>
+                                        <div class="w-100 justify-content-between align-content-start d-flex">
+                                            @php
+                                                $rating = (!is_null($product->rating) && !is_null($product->rating)) ? App\utils\RatingUtil::avgRating($product->rating,$product->review_count) : 0;
+                                            @endphp
+                                            <x-five-star-rating :rating="$rating"/>
+                                            @if($product->sold_count > 0)
+                                                <span class="label text-center product-sold-count align-content-end" style="font-size: small;">Đã bán {{ numberToText($product->sold_count) }}</span>
+                                            @endif
+                                        </div>
                                     </a>
                                     <p class="product-description">{{ $product->description }}</p>
 
@@ -131,7 +136,5 @@
             </div>
         </div>
     </section>
-    <section class=" position-relative">
-        <x-promotion-inf></x-promotion-inf>
-    </section>
+    
 @endsection

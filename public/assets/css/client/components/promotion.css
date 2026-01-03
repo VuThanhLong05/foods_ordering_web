@@ -1,19 +1,18 @@
-.coupon-card {
+.promotion-card {
     display: flex;
     width: 100%;
-    min-width: 320px; 
+    min-width: 450px;
     height: 130px;
     border-radius: 12px;
     overflow: hidden;
     position: relative;
-   
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));
+
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.05));
 }
 
-
-.coupon-left {
+.promotion-left {
     width: 30%;
-    background-color: #eddbd9; 
+    background-color: #eddbd9;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -21,14 +20,13 @@
     font-weight: 800;
     font-size: 0.9rem;
     position: relative;
-   
-    border-right: 2px dashed #fff; 
+
+    border-right: 2px dashed #fff;
 }
 
-
-.coupon-right {
+.promotion-right {
     width: 70%;
-    background-color: #fceceb; 
+    background-color: #fceceb;
     padding: 15px;
     display: flex;
     flex-direction: column;
@@ -36,23 +34,27 @@
     position: relative;
 }
 
-
-.coupon-left::before, .coupon-left::after {
+.promotion-left::before,
+.promotion-left::after {
     content: "";
     position: absolute;
     width: 16px;
     height: 16px;
-    background-color: #fff; 
+    background-color: #fff;
     border-radius: 50%;
-    right: -8px; 
+    right: -8px;
     z-index: 1;
 }
 
-.coupon-left::before { top: -8px; }
-.coupon-left::after { bottom: -8px; }
+.promotion-left::before {
+    top: -8px;
+}
+.promotion-left::after {
+    bottom: -8px;
+}
 
 /* Typography */
-.coupon-desc {
+.promotion-desc {
     font-size: 0.95rem;
     color: #333;
     font-weight: 500;
@@ -60,12 +62,12 @@
     margin-bottom: 5px;
     display: -webkit-box;
     -webkit-line-clamp: 2; /* Số dòng muốn hiển thị */
-    -webkit-box-orient: vertical;  
+    -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.coupon-condition {
+.promotion-condition {
     font-size: 0.85rem;
     color: #dc3545;
     font-weight: 600;
@@ -75,19 +77,20 @@
     align-items: center;
 }
 
-.coupon-footer {
+.promotion-footer {
     display: flex;
+    height: 35px;
     justify-content: space-between;
     align-items: flex-end;
+    align-items: center;
 }
 
-.coupon-date {
+.promotion-date-start {
     font-size: 0.85rem;
     color: #6c757d;
 }
 
-
-.btn-coupon-disabled {
+.btn-promotion-disabled {
     background-color: #e9ecef;
     color: #495057;
     border: none;
@@ -95,10 +98,9 @@
     font-size: 0.9rem;
     font-weight: 600;
     border-radius: 6px;
-    pointer-events: none; 
-
+    pointer-events: none;
 }
-.btn-coupon-active {
+.btn-promotion-active {
     background-color: #dc3545;
     color: white;
     border: none;
@@ -106,4 +108,89 @@
     font-size: 0.9rem;
     font-weight: 600;
     border-radius: 6px;
+    transition: 0.5s ease-out;
+    cursor: pointer ;
+}
+
+.btn-promotion-active:hover{
+    background-color: white;
+    border: 1px solid #dc3545;
+    border-color: #dc3545;
+    color: #dc3545;
+}
+/*Promotion detail popup*/
+
+
+@keyframes blink-border {
+    0% {
+        border-color: red;
+    }
+    50% {
+        border-color: yellow;
+    }
+    100% {
+        border-color: var(--primary);
+    }
+}
+.blinking-border {
+    animation: blink-border 0.7s infinite;
+}
+.popup-inf {
+    z-index: 1002;
+    border: dashed 4px;
+    border-color: var(--primary);
+    background-color: var(--light);
+    color: var(--dark);
+}
+.promotion-popup-copy{
+    background-color: #fff;
+    color: #dc3545 !important;
+}
+.promotion-popup-copy:hover{
+    background-color: #dc3545;
+    color: #fff !important;
+}
+
+.promotion-popup-close:hover{
+    background-color: #878a8d;
+    color: #fff !important
+}
+.promotion-val-inf{
+    color: var(--primary);
+    
+}
+
+/* Slider */
+.product-slider-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: white;
+    border: 2px solid var(--border);
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    z-index: 10;
+    color: var(--text);
+    font-size: 18px;
+}
+
+.product-slider-nav:hover {
+    background: var(--orange-primary);
+    color: white;
+    border-color: var(--orange-primary);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.product-slider-nav.prev {
+    left: 0;
+}
+
+.product-slider-nav.next {
+    right: 0;
 }

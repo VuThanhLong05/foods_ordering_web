@@ -56,9 +56,8 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
 
-    {{-- Custom JS --}}
-    {{--
-    <script src="{{ asset('assets/js/client/layout.js') }}"></script> --}}
+    <div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100">
+    </div>
     <span class="back-drop" style=""></span>
     @vite(['resources/js/client/app.js'])
 

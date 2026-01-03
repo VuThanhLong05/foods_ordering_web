@@ -30,7 +30,7 @@ class CheckoutController extends Controller
         $cart = $this->cartService->getCart($request);
 
         $items = $cart->items()->with('foodItem')->get();
-
+        
         if ($items->isEmpty()) {
             return redirect()
                 ->route('client.cart.index')

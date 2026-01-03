@@ -115,8 +115,14 @@
                                                 <a href="{{ route('client.detailFoodItem', $item->slug) }}"
                                                     class="text-decoration-none">
                                                     <h5 class="card-title product-name fw-semibold text-dark">{{ $item->name }}</h5>
+                                                    <div class="w-100 justify-content-between align-content-start d-flex">
+                                                        @php
+                                                            $rating = (!is_null($item->rating) && !is_null($item->rating)) ? App\utils\RatingUtil::avgRating($item->rating,$item->review_count) : 0;
+                                                        @endphp
+                                                        <x-five-star-rating :rating="$rating"/>
+                                                        <span class="label text-center product-sold-count align-content-end" style="font-size: small;">Đã bán {{ is_null($item->sold_count) ? '0' : numberToText($item->sold_count) }}</span>
+                                                    </div>
                                                 </a>
-
                                                 <div class="mb-2">
                                                     <span class="current-price text-orange fw-bold fs-5">
                                                         {{ number_format($item->price, 0, ',', '.') }}đ
@@ -135,16 +141,12 @@
                                                 @endif
 
                                                 @if($item->status == 1)
-                                                    {{-- <form action="{{ route('client.cart.add') }}" method="POST" class="mt-auto">
-                                                        @csrf --}}
                                                         <input type="hidden" name="food_item_id" value="{{ $item->id }}">
                                                         <input type="hidden" name="quantity" value="1">
                                                         <button type="button" class="btn btn-orange w-100 btn-add-cart" id="btn-add">
                                                             <i class="bi bi-cart-plus me-1"></i>
                                                             Thêm vào giỏ
                                                         </button>
-                                                        {{--
-                                                    </form> --}}
                                                 @else
                                                     <button disabled class="btn btn-secondary w-100">
                                                         Hết hàng

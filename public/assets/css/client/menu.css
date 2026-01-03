@@ -93,6 +93,9 @@
     overflow: hidden;
     transition: color 0.3s ease;
 }
+.product-sold-count {
+    color: var(--text-light);
+}
 
 .product-card:hover .product-name {
     color: var(--orange-primary) !important;

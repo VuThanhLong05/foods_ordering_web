@@ -217,14 +217,15 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    min-height: 50px;
     transition: color 0.3s ease;
 }
 
 .product-card:hover .product-name {
     color: var(--orange-primary);
 }
-
+.product-sold-count{
+    color: var(--text-light);
+}
 .product-description {
     color: var(--text-light);
     font-size: 13px;

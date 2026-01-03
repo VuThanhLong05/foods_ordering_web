@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="{{ asset('assets/css/client/order/show.css') }}">
 
 @section('content')
-<div class="container py-4" data-order-id="{{ $order->id }}">
+<div class="container position-relative py-4" data-order-id="{{ $order->id }}">
     <div class="row justify-content-center">
         <div class="col-lg-10">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -17,6 +17,9 @@
                 </div>
                 <div data-order-actions-header>
                     @if ($order->status == 'finished')
+                        @if(!$order->review)
+                        <button type="button" class="btn btn-sm review-popup-btn" id="review-popup-btn">Đánh giá</button>
+                        @endif
                     <form action="{{ route('client.order.reorder', $order->id) }}" method="POST" class="d-inline">
                         @csrf
                         <button class="btn btn-outline-success btn-sm" title="Đặt lại">
@@ -155,8 +158,40 @@
 
             <div class="card shadow-sm border-0">
                 <div class="card-body p-3">
-                    <div class="row justify-content-end">
-                        <div class="col-md-6 col-lg-5">
+                    <div class="row justify-content-between align-content-center">
+                        @if($order->review)
+                            <div class="col-md-6 d-flex flex-column ">
+                                <span class="label  mb-3" style="color: var(--secondary);">😍 Cảm ơn góp ý của bạn! 😍</span>
+                                <div class="d-flex justify-content-around">
+                                    @php
+                                        $rating =$order->review->rating ?? 0;
+                                    @endphp
+                                    <x-five-star-rating :rating="$rating"/>
+                                    <span x-data = "{rating: {{ $rating }}}" 
+                                        :class="{
+                                            'text-danger':  rating<=2 ,
+                                            'text-success': rating >2 && rating <=3,
+                                            'rating-excellent': rating >3 && rating <=5,
+                                        }"
+                                        x-text =" 
+                                                rating < 2 ? 'Tệ' :
+                                                rating < 3 ? 'Không hài lòng' :
+                                                rating < 4 ? 'Bình thường' :
+                                                rating < 5 ? 'Hài lòng' :
+                                                'Tuyệt vời'
+                                            "
+                                        class=" align-self-end"
+                                    ></span>
+                                </div>
+                                <div class="mb-2 py-2 border-bottom"></div>
+                                <span class="label " style="color: var(--primary);">Theo dõi fanpage để cập nhật những tin tức mới nhất nhé! 😄</span>
+                            </div>
+                        @else
+                            <div class="col-md-6 d-flex flex-column justify-content-center ">
+                                <span class="label " style="color: var(--primary);">Theo dõi fanpage để cập nhật những tin tức mới nhất nhé! 😄</span>
+                            </div>
+                        @endif
+                        <div class="col-md-6 ">
                             <div class="d-flex justify-content-between mb-2 py-2 border-bottom">
                                 <span>Khuyến mãi</span>
                                 <span class="text-danger fw-semibold">-{{ number_format($order->discount ?? 0, 0, ',', '.') }}đ</span>
@@ -165,13 +200,14 @@
                                 <span class="fs-5 fw-bold">Tổng tiền</span>
                                 <span class="fs-4 text-danger fw-bold">{{ number_format($order->total, 0, ',', '.') }}đ</span>
                             </div>
-                        </div>
+                        </div>     
                     </div>
                 </div>
             </div>
         </div>
     </div>
+    <div class="review-popup"  style="display: none;">
+        <x-star-rating :order_id="$order->id"/>
+    </div>   
 </div>
-
-
 @endsection

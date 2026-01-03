@@ -79,32 +79,9 @@ class Order extends Model
 
         $this->save();
     }
+  public function review()
+  {
+    return $this->hasOne(Review::class);
+  }
 
-    // protected static function booted()
-    // {
-    //     static::creating(function ($order) {
-    //         if (!empty($order->code_order)) return;
-
-    //         $prefix = 'VN';
-    //         $today  = Carbon::now()->format('Ymd');
-
-    //         // lấy code_order lớn nhất của ngày hôm nay
-    //         $lastOrder = DB::table('orders')
-    //             ->whereDate('created_at', Carbon::today())
-    //             ->where('code_order', 'like', $prefix . $today . '%')
-    //             ->orderBy('code_order', 'desc')
-    //             ->lockForUpdate()
-    //             ->first();
-
-    //         if ($lastOrder) {
-    //             // lấy 3 số cuối
-    //             $lastNumber = (int) substr($lastOrder->code_order, -3);
-    //             $nextNumber = str_pad($lastNumber + 1, 3, '0', STR_PAD_LEFT);
-    //         } else {
-    //             $nextNumber = '001';
-    //         }
-
-    //         $order->code_order = $prefix . $today . $nextNumber;
-    //     });
-    // }
 }

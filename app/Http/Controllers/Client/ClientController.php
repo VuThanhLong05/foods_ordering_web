@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Client;
 
 use App\Models\User;
 use App\Models\Order;
+use App\Models\Review;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\FoodItem;
@@ -11,16 +12,47 @@ use App\Models\Promotion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ReviewResource;
 use Illuminate\Support\Facades\Auth;
 
 class ClientController extends Controller
 {
-    public function home()
+    public function home(Request $request)
     {
+        $invalidPromotions = [];
         $categories = Category::paginate(8);
         $products = FoodItem::where('is_featured', true)->orderBy('created_at', 'desc')->where('deleted_at', null)->get();
-        $promotions = Promotion::all();
-        return view('client.index', compact('categories', 'products','promotions'));
+        $allPromotions = Promotion::where('active', true)->where(function ($q) {
+            $q->whereNull('starts_at')
+                ->orWhere('starts_at', '<=', now());
+        })
+            ->where(function ($q) {
+                $q->whereNull('ends_at')
+                    ->orWhere('ends_at', '>=', now());
+            })->get();
+        foreach ($allPromotions as $promotion) {
+            if ($promotion->usage_limit_per_user !== null) {
+                $customer = Customer::where('guest_cookie', $request->cookie('guest_cookie'))->first();
+                $usedCountByUser = Order::where('promotion_id', $promotion->id)
+                    ->where('status', '!=', 'canceled')
+                    ->where(function ($q) use ($customer) {
+                        if (Auth::check()) {
+                            $q->where('user_id', Auth::id());
+                        } else {
+                            $q->where('customer_id', $customer->id);
+                        }
+                    })
+                    ->count();
+                if ($usedCountByUser >= $promotion->usage_limit_per_user) {
+                    $invalidPromotions[] = $promotion->id;
+                }
+                if ($promotion->usage_limit !== null && $promotion->used_count >= $promotion->usage_limit) {
+                    $invalidPromotions[] = $promotion->id;
+                }
+            }
+        }
+        $promotions = $allPromotions->whereNotIn('id', $invalidPromotions);
+        return view('client.index', compact('categories', 'products', 'promotions'));
     }
 
     public function getMenuFoodItem(Request $request)
@@ -51,8 +83,8 @@ class ClientController extends Controller
             }
         }
         $categoriesAll = Category::with('food_items')->withCount('food_items')
-                        ->orderBy('food_items_count', 'desc')->get();
-       //Dùng để hiển thị tất cả danh mục ở sidebar hoặc danh mục có sản phẩm được tim thấy
+            ->orderBy('food_items_count', 'desc')->get();
+        //Dùng để hiển thị tất cả danh mục ở sidebar hoặc danh mục có sản phẩm được tim thấy
         $categoryIdArr = $request->category_id ?? [];
         $min = $request->min_price;
         $max = $request->max_price;
@@ -75,9 +107,9 @@ class ClientController extends Controller
                             ->orWhere('description', 'LIKE', '%' . $query . '%');
                     });
                 }
+                $q->orderBy('sold_count', 'desc');
             }
         ])->withCount('food_items')->orderBy('food_items_count', 'desc');
-        //Nếu search thì lấy tất cả danh mục thỏa mãn
         if (!empty($query)) {
             $categoriesQuery->whereHas('food_items', function ($q) use ($query) {
                 $q->where('name', 'LIKE', '%' . $query . '%')
@@ -85,7 +117,6 @@ class ClientController extends Controller
             });
             $categoriesAll = $categoriesQuery->get();
         }
-        //Nếu lọc theo danh mục thì lấy các danh mục được chọn
         if (!empty($categoryIdArr)) {
             $categoriesQuery->whereIn('id', $categoryIdArr);
         }
@@ -95,12 +126,40 @@ class ClientController extends Controller
         return view('client.menu.index', compact('categoriesAll', 'categoriesFiltered'));
     }
 
-    public function detailFoodItem($slug)
+    public function detailFoodItem($slug, Request $request)
     {
         $foodItem = FoodItem::where('slug', $slug)->firstOrFail();
-        $relatedItems = FoodItem::where('category_id', $foodItem->category_id)->where('id', '!=', $foodItem->id)->paginate(12);
-        return view('client.detailFoodItem', compact('foodItem', 'relatedItems'));
+        $relatedItems = FoodItem::where('category_id', $foodItem->category_id)
+            ->where('id', '!=', $foodItem->id)
+            ->paginate(12);
+
+        $reviewQuery = Review::with([
+            'customer',
+            'foodItem',
+            'foodItem.category',
+            'comments'
+        ])->where('food_item_id', $foodItem->id);
+        $rating = (int)$request->rating;
+        if ($rating >= 1 && $rating <= 5) {
+            $reviewQuery->where('rating', $rating);
+        }
+        if ($rating === 6) {
+            $reviewQuery->where(function ($q) {
+                $q->whereNotNull('quality')->orWhereNotNull('services');
+            });
+        };
+        $reviews = $reviewQuery->paginate(10,['*'], 'review_page');
+        if ($request->ajax()) {
+            return ReviewResource::collection($reviews);
+        
+        }
+        return view('client.detailFoodItem', compact(
+            'foodItem',
+            'relatedItems',
+            'reviews',
+        ));
     }
+
     public function liveSearch(Request $request)
     {
         Log::info($request);
@@ -129,21 +188,22 @@ class ClientController extends Controller
     public function profile(Request $request)
     {
         $orderQuery = Order::query()->with(['orderItem', 'payment'])->orderByDesc('created_at');
-        if(Auth::check()){
+        if (Auth::check()) {
             $user = Auth::user();
             $orders = $orderQuery->where('user_id', $user->id)->paginate(10);
         }
-        return view('client.profile.index',compact('user','orders'));
+        return view('client.profile.index', compact('user', 'orders'));
     }
 
-    public function updateProfile(Request $request) {
+    public function updateProfile(Request $request)
+    {
         $request->validate([
             'name' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255',
             'phone' => 'nullable|string|max:10',
             'address' => 'nullable|string|max:255',
         ]);
-        if(Auth::check()){
+        if (Auth::check()) {
             $user = Auth::user();
             $user = User::findOrFail($user->id);
             $user->update([

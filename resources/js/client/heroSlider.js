@@ -59,21 +59,35 @@ export function heroSlider() {
 
     // Product Slider
     const slideWrappers = document.querySelectorAll('.product-slider-wrapper');
-
+    
     slideWrappers.forEach(wrapper => {
+        const sliderCount = wrapper.dataset.sliderCount;
+        const slideWidth = parseInt(wrapper.dataset.sliderWidth);
+        
         let currentProductIndex = 0;
-        const productCardWidth = 345; // 320px + 25px gap
+        const productCardWidth = slideWidth + 25; // 320px + 25px gap
+        console.log(productCardWidth);
+        
         const productTrack = wrapper.querySelector('#productTrack');
         const prevProductBtn = wrapper.querySelector('#prevProduct');
         const nextProductBtn = wrapper.querySelector('#nextProduct');
         nextProductBtn?.addEventListener('click', () => {
-            currentProductIndex++;
-            updateProductSlider(productTrack,productCardWidth,currentProductIndex);
+            if(currentProductIndex < sliderCount){
+                currentProductIndex++;
+                updateProductSlider(productTrack,productCardWidth,currentProductIndex);
+            }
+            if(currentProductIndex >= sliderCount-1){
+                currentProductIndex = 0;
+                updateProductSlider(productTrack,productCardWidth,currentProductIndex);
+            }
         });
 
         prevProductBtn?.addEventListener('click', () => {
-            currentProductIndex--;
-            updateProductSlider(productTrack,productCardWidth,currentProductIndex);
+            if(currentProductIndex <= sliderCount && currentProductIndex>0){
+                currentProductIndex--;
+                updateProductSlider(productTrack,productCardWidth,currentProductIndex);
+            }
+            
         });
 
         // Mobile menu toggle

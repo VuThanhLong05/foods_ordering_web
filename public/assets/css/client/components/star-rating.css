@@ -1,0 +1,21 @@
+.fill-rating {
+    fill: var(--secondary);
+}
+.stroke-rating {
+    stroke: var(--shadow);
+}
+.rating-excellent {
+    color: var(--secondary);
+}
+.rating-confirm-btn {
+    background-color: #fff;
+    color: #dc3545 !important;
+}
+.rating-confirm-btn:hover {
+    color: #fff !important;
+    background-color: #dc3545 !important;
+}
+.rating-cls-btn:hover {
+    background-color: #878a8d;
+    color: #fff !important
+}

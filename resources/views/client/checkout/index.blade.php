@@ -88,7 +88,7 @@
                             </li>
                             @endforeach
                         </ul>
-
+                    
                         <div class="mb-3">
                             <label class="form-label fw-semibold">
                                 Mã giảm giá
@@ -133,7 +133,7 @@
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <span class="fw-bold fs-10">Giảm giá</span>
                             <span class="fw-bold fs-10 text-success-emphasis" id="discount">
-                               - {{ number_format($subtotal, 0, ',', '.') }} VNĐ
+                               0 VNĐ
                             </span>
                         </div>
 

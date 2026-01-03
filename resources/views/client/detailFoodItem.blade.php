@@ -36,7 +36,16 @@
                 <div class="card-body d-flex flex-column justify-content-between h-100 p-4">
                     <div>
                         <h1 class="h3 fw-bold mb-3">{{ $foodItem->name }}</h1>
-
+                        <div class="w-100 gap-5 align-content-start d-flex">
+                            @php
+                                $rating = (!is_null($foodItem->rating) && !is_null($foodItem->rating)) ? App\utils\RatingUtil::avgRating($foodItem->rating,$foodItem->review_count) : 0;
+                            @endphp
+                            <x-five-star-rating :rating="$rating"/>
+                            <div class="d-flex">
+                                    <span class="label text-center product-sold-count align-content-end" style="font-size: medium;">Đã bán {{ is_null($foodItem->sold_count) ? '0' : numberToText($foodItem->sold_count) }}</span>
+                                    <span class="label text-center product-sold-count align-content-end" style="font-size: medium;">Lượt đánh giá {{ is_null($foodItem->review_count) ? '0' : numberToText($foodItem->review_count) }}</span>
+                            </div>
+                        </div>
                         <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
                             <span class="text-orange fw-bold fs-4">
                                 {{ number_format($foodItem->price, 0, ',', '.') }}đ
@@ -105,83 +114,94 @@
             </div>
         </div>
     </div>
-
+    
+        @include('partials.review-list')
     <!-- Related Products Section -->
     @if($relatedItems->count() > 0)
-    <div class="mb-3">
-        <h4 class="fw-bold mb-3 pb-2 border-bottom border-orange border-2 d-inline-block">
-            Món ăn liên quan
-        </h4>
-    </div>
+        <div class="mb-3">
+            <h4 class="fw-bold mb-3 pb-2 border-bottom border-orange border-2 d-inline-block">
+                Món ăn liên quan
+            </h4>
+        </div>
 
-    <div class="row row-cols-2 row-cols-md-4 g-4 mb-4">
-        @foreach($relatedItems as $item)
-        <div class="col">
-            <div class="card h-100 food-card border-0 shadow-sm">
-                <div class="position-relative overflow-hidden" style="height: 160px;">
-                    <a href="{{ route('client.detailFoodItem', $item->slug) }}" class="text-decoration-none d-block h-100">
-                        @if($item->image_path)
-                        <img src="{{ asset('storage/' . $item->image_path) }}"
-                            alt="{{ $item->name }}"
-                            class="food-card-img w-100 h-100"
-                            style="object-fit: cover; object-position: center; border-radius: 8px;">
-                        @else
-                        <div class="bg-light d-flex align-items-center justify-content-center h-100">
-                            <i class="bi bi-image text-secondary" style="font-size: 2rem;"></i>
-                        </div>
-                        @endif
-                    </a>
-                </div>
-
-                <div class="card-body d-flex flex-column p-2">
-                    @if($item->is_featured)
-                    <span class="badge bg-warning text-dark mb-1 align-self-start" style="font-size: 0.65rem;">
-                        <i class="bi bi-star-fill"></i> Nổi bật
-                    </span>
-                    @endif
-
-                    <a href="{{ route('client.detailFoodItem', $item->slug) }}" class="text-decoration-none">
-                        <h6 class="card-title text-dark mb-2 food-title small">
-                            {{ $item->name }}
-                        </h6>
-                    </a>
-
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-orange fw-bold">
-                            {{ number_format($item->price, 0, ',', '.') }}đ
-                        </span>
-                        @if($item->pre_time)
-                        <small class="text-muted d-flex align-items-center gap-1" style="font-size: 0.7rem;">
-                            <i class="bi bi-clock"></i>
-                            {{ $item->pre_time }}p
-                        </small>
-                        @endif
+        <div class="row row-cols-2 row-cols-md-4 g-4 mb-4">
+            @foreach($relatedItems as $item)
+            <div class="col">
+                <div class="card h-100 food-card border-0 shadow-sm">
+                    <div class="position-relative overflow-hidden" style="height: 160px;">
+                        <a href="{{ route('client.detailFoodItem', $item->slug) }}" class="text-decoration-none d-block h-100">
+                            @if($item->image_path)
+                            <img src="{{ asset('storage/' . $item->image_path) }}"
+                                alt="{{ $item->name }}"
+                                class="food-card-img w-100 h-100"
+                                style="object-fit: cover; object-position: center; border-radius: 8px;">
+                            @else
+                            <div class="bg-light d-flex align-items-center justify-content-center h-100">
+                                <i class="bi bi-image text-secondary" style="font-size: 2rem;"></i>
+                            </div>
+                            @endif
+                        </a>
                     </div>
 
-                    @if($item->status == 1)
-                    {{-- <form action="{{ route('client.cart.add') }}" method="POST" class="mt-auto">
-                        @csrf --}}
-                        <input type="hidden" name="food_item_id" value="{{ $item->id }}">
-                        <input type="hidden" name="quantity" value="1">
-                        <button type="button" id="btn-add" class="btn btn-orange btn-sm w-100 d-flex align-items-center justify-content-center gap-1 add-to-cart-btn">
-                            <i class="bi bi-cart-plus"></i>
-                            <small>Thêm</small>
+                    <div class="card-body d-flex flex-column p-2">
+                        @if($item->is_featured)
+                        <span class="badge bg-warning text-dark mb-1 align-self-start" style="font-size: 0.65rem;">
+                            <i class="bi bi-star-fill"></i> Nổi bật
+                        </span>
+                        @else
+                        <span  style="height: 18px;">
+                        </span>
+                        @endif
+                        <a href="{{ route('client.detailFoodItem', $item->slug) }}" class="text-decoration-none">
+                            <h6 class="card-title text-dark mb-2 food-title small">
+                                {{ $item->name }}
+                            </h6>
+                            <div class="w-100 justify-content-between align-content-start d-flex">
+                                @php
+                                    $rating = (!is_null($item->rating) && !is_null($item->rating)) ? App\utils\RatingUtil::avgRating($item->rating,$item->review_count) : 0;
+                                @endphp
+                                <x-five-star-rating :rating="$rating"/>
+                                <span class="label text-center product-sold-count align-content-end" style="font-size: small;">Đã bán {{is_null($item->sold_count) ? '0' : numberToText($item->sold_count)}}</span>
+                            </div>
+                        </a>
+                        
+
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="text-orange fw-bold">
+                                {{ number_format($item->price, 0, ',', '.') }}đ
+                            </span>
+                            @if($item->pre_time)
+                            <small class="text-muted d-flex align-items-center gap-1" style="font-size: 0.7rem;">
+                                <i class="bi bi-clock"></i>
+                                {{ $item->pre_time }}p
+                            </small>
+                            @endif
+                        </div>
+
+                        @if($item->status == 1)
+                        {{-- <form action="{{ route('client.cart.add') }}" method="POST" class="mt-auto">
+                            @csrf --}}
+                            <input type="hidden" name="food_item_id" value="{{ $item->id }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="button" id="btn-add" class="btn btn-orange btn-sm w-100 d-flex align-items-center justify-content-center gap-1 add-to-cart-btn">
+                                <i class="bi bi-cart-plus"></i>
+                                <small>Thêm</small>
+                            </button>
+                        {{-- </form> --}}
+                        @else
+                        <button disabled class="btn btn-secondary btn-sm w-100 mt-auto">
+                            <small>Hết hàng</small>
                         </button>
-                    {{-- </form> --}}
-                    @else
-                    <button disabled class="btn btn-secondary btn-sm w-100 mt-auto">
-                        <small>Hết hàng</small>
-                    </button>
-                    @endif
+                        @endif
+                    </div>
                 </div>
             </div>
-        </div>
         @endforeach
     </div>
-
+    
     <!-- Pagination -->
     <div class="d-flex justify-content-center mt-4">
-        {{ $relatedItems->links() }}
+        {{ $relatedItems->withQueryString()->links() }}
     </div>
     @endif
 </div>
@@ -205,6 +225,3 @@
 </script>
 
 @endsection
-{{-- @push('scripts')
-    <script src="{{ asset('assets/js/client/detailFoodItem/detail.js') }}"></script>
-@endpush --}}
