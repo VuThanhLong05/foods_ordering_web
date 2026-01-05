@@ -28,7 +28,7 @@ class ForceDeleteOrderAfterDays extends Command
      */
     public function handle()
     {
-         $thresholdDate = Carbon::now()->subMinutes(30);
+         $thresholdDate = Carbon::now()->subDays(30);
         $this->info('Starting checking and force delete finished order after 30 days ');
        $deleteOrder = Order::where('deleted_at','<',$thresholdDate)
                             ->forceDelete();

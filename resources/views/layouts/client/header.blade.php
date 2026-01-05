@@ -140,7 +140,7 @@
                 <button class="mobile-menu-btn">
                     <i class="fas fa-bars"></i>
                 </button>
-                <div class=" position-absolute top-100 p-3" id="flash-message-container">
+                <div class=" position-absolute top-100" id="flash-message-container">
                     <span id="flash-message"></span>
                 </div>
             </nav>
@@ -156,12 +156,12 @@
                 <li><a href="{{route('client.menuFoodItem')}}"
                         class="{{ request()->routeIs('client.menuFoodItem') ? 'active' : '' }}"><i
                             class="fas fa-hamburger"></i> Thực đơn</a></li>
-                <li><a href="#"><i class="fas fa-fire"></i> Khuyến mãi</a></li>
+                <li><a href="{{route('client.home')}}/#promotion-section"><i class="fas fa-fire"></i> Khuyến mãi</a></li>
                 <li><a href="{{ route('client.order.index') }}"
                         class="{{ request()->routeIs('client.order.*') ? 'active' : '' }}"><i class="fas fa-store"></i>
                         Đơn hàng</a></li>
-                <li><a href="#"><i class="fas fa-drumstick-bite"></i> Sản phẩm nổi bật</a></li>
-                {{-- <li><a href="#"><i class="fas fa-phone-alt"></i> Liên hệ</a></li> --}}
+                <li><a href="{{route('client.home')}}/#featured-section"><i class="fas fa-drumstick-bite"></i> Sản phẩm nổi bật</a></li>
+
             </ul>
         </div>
     </nav>

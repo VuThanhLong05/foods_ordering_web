@@ -32,20 +32,20 @@ class OrderController extends Controller
     }
     public function index()
     {
-        //
-        $orderItems = Order::with(['customer', 'payment', 'user'])
+
+        $orders = Order::with([ 'payment','customer'])
             ->orderBy('status', 'asc')
             ->orderBy('created_at', 'desc')
             ->where('deleted_at', null)
             ->paginate(10);
-        return view('admin.Orders.index', compact('orderItems'));
+        return view('admin.Orders.index', compact('orders'));
     }
 
 
 
     public function show(string $id)
     {
-        $order = Order::with(['promotion', 'customer', 'orderItem', 'payment', 'user'])->findOrFail($id);
+        $order = Order::with(['promotion', 'user', 'user.customer','orderItem', 'payment'])->findOrFail($id);
         $orderItems = $order->orderItem;
         return view('admin.Orders.show', compact('order', 'orderItems'));
     }
@@ -53,7 +53,7 @@ class OrderController extends Controller
 
     public function edit(string $id)
     {
-        $order = Order::with(['promotion', 'customer', 'orderItem', 'payment', 'user'])->findOrFail($id);
+        $order = Order::with(['promotion', 'user', 'user.customer', 'orderItem', 'payment'])->findOrFail($id);
         $foodItems = FoodItem::all();
         $categories = Category::all();
         $orderItems = $order->orderItem;

@@ -60,11 +60,38 @@
     <div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100">
     </div>
     <span class="back-drop" style=""></span>
+    <script>
+        function showMessage(message, type) {
+        const flashMessage = document.getElementById("flash-message-container");
+        flashMessage.textContent = message;
+        flashMessage.style.display = 'block';
+        flashMessage.classList.remove("show");
+        console.log(type);
+        setTimeout(() => {
+            flashMessage.classList.add("show");
+        }, 10);
+        if (type == 'success') {
+            flashMessage.style.backgroundColor = 'var(--primary)';
+        } else {
+            flashMessage.style.backgroundColor = 'var(--danger)';
+        }
+        setTimeout(() => {
+            flashMessage.classList.remove("show");
+        }, 3000);
+        setTimeout(() => {
+            flashMessage.style.display = 'none';
+        }, 3500);
+
+        }
+        @if(session('success'))
+            showMessage("{{ session('success') }}", 'success');
+        @endif
+    </script>
     {{-- Import Chat JS --}}
     @vite(['resources/js/client/app.js'])
 
     @stack('scripts')
-
+    
 
 </body>
 

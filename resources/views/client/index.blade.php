@@ -42,15 +42,15 @@
             </div>
         </div>
     </section>
-    <section>
-       <div class="container pt-5">
+    <section id="promotion-section">
+       <div class="container pt-5 " >
            
             <x-promotion :promotions="$promotions" />
        </div>
 
     </section>
     <!-- Featured Products Section -->
-    <section class="featured-section">
+    <section class="featured-section" id="featured-section">
         <div class="container">
             <div class="section-header">
                 <h2 class="section-title">

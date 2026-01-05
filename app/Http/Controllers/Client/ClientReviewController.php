@@ -16,7 +16,6 @@ class ClientReviewController extends Controller
 {
     public function store(Request $request, $id)
     {
-
         $user_id = null;
         $customer_id = null;
         $review = null;
@@ -54,7 +53,7 @@ class ClientReviewController extends Controller
             }
         });
 
-        return redirect()->back();
+        return redirect()->back()->with('success', 'Đánh giá thành công');
     }
     public function toggleLike(Request $request, $id)
     {
