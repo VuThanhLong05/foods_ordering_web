@@ -107,7 +107,7 @@
                 <button class="mobile-menu-btn">
                     <i class="fas fa-bars"></i>
                 </button>
-                <div class=" position-absolute top-100 p-3" id="flash-message-container">
+                <div class=" position-absolute top-100" id="flash-message-container">
                     <span id="flash-message"></span>
                 </div>
             </nav>

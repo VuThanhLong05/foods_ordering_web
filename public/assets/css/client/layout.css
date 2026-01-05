@@ -115,6 +115,7 @@ textarea {
 }
 #flash-message {
     background-color: var(--primary);
+    min-width: 200px;
     z-index: 999;
 }
 .show {

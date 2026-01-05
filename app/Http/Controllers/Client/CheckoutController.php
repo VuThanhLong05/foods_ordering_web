@@ -80,6 +80,7 @@ class CheckoutController extends Controller
 
         try {
             if (Auth::check()) {
+                $user = Auth::user();
                 $customer = Auth::user()->customer;
             } else {
                 $customer = Customer::where(
@@ -173,7 +174,7 @@ class CheckoutController extends Controller
             $order = Order::create([
                 'code_order'   => 'ORD-' . now()->format('Ymd') . '-' . $nextId,
 
-                // 'user_id'      => $user?->id ?? null,
+                'user_id'      => $user?->id ?? null,
                 'customer_id'  => $customer->id ?? null,
                 'promotion_id' => $promotion?->id,
 

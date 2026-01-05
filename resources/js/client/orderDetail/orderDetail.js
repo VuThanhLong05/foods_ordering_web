@@ -15,8 +15,6 @@ export function reviewHandle(){
         backDrop.style.display = 'none';
     });
     reviewConfirmBtn?.addEventListener('click', () => {
-        
-        
     });
 
 }
