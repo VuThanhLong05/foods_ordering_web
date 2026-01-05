@@ -46,13 +46,13 @@
                     </div>
                     <div class="info-item mb-2">
                         <i class="fas fa-phone me-2"></i>
-                        <span class="{{ !$user->phone ? 'text-placeholder' : '' }}">
-                            {{ $user->phone ?? 'Thêm số điện thoại' }}
+                        <span class="{{ !$user->customer->phone ? 'text-placeholder' : '' }}">
+                            {{ $user->customer->phone ?? 'Thêm số điện thoại' }}
                         </span>
                     </div>
                     <div class="info-item">
                         <i class="fas fa-location-dot me-2"></i>
-                        <span class="{{ !$user->address ? 'text-placeholder' : '' }}">{{ $user->address ?? 'Thêm địa chỉ' }}</span>
+                        <span class="{{ !$user->customer->address ? 'text-placeholder' : '' }}">{{ $user->customer->address ?? 'Thêm địa chỉ' }}</span>
                     </div>
                 </div>
             </div>
@@ -87,13 +87,13 @@
                         <div class="mb-4">
                             <label class="form-label text-muted small">Số điện thoại</label>
                             <input type="text" name="phone" class="form-control py-2"
-                                value="{{ $user?->phone }}" style="border-radius: 10px;">
+                                value="{{ $user?->customer->phone }}" style="border-radius: 10px;">
                         </div>
 
                         <div class="mb-4">
                             <label class="form-label text-muted small">Địa chỉ</label>
                             <textarea name="address" type="text" class="form-control py-2"
-                                style="border-radius: 10px;">{{ $user?->address }}</textarea>
+                                style="border-radius: 10px;">{{ $user?->customer->address }}</textarea>
                         </div>
 
                         <div class="d-flex justify-content-end">

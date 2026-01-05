@@ -16,7 +16,6 @@ class ClientReviewController extends Controller
 {
     public function store(Request $request, $id)
     {
-
         $user_id = null;
         $customer_id = null;
         $review = null;

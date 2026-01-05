@@ -30,15 +30,15 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($orderItems as $orderItem)
-                <tr class="align-middle" data-order-id="{{ $orderItem->id }}">
-                    <th scope="row">#{{$orderItems->firstItem() + $loop->index }}</th>
-                    <td class="text-center">{{ $orderItem->code_order }}</td>
-                    <td class="text-center">{{  $orderItem->user->name ?? $orderItem->customer->name  }}</td>
-                    <td class="text-center">{{ number_format($orderItem->total, 0, ',', '.') }} VND</td>
+                @foreach ($orders as $order)
+                <tr class="align-middle" data-order-id="{{ $order->id }}">
+                    <th scope="row">#{{$orders->firstItem() + $loop->index }}</th>
+                    <td class="text-center">{{ $order->code_order }}</td>
+                    <td class="text-center">{{ $order->customer->name  }}</td>
+                    <td class="text-center">{{ number_format($order->total, 0, ',', '.') }} VND</td>
                     <td class="text-center ">
-                        @if ($orderItem->payment)
-                        @switch ($orderItem->payment->method)
+                        @if ($order->payment)
+                        @switch ($order->payment->method)
                         @case('cash')
                         <span class="badge bg-success-subtle text-success px-3 py-1">
                             <p class="bi bi-cash-coin me-1 mt-1 mb-1">Tiền mặt</p>
@@ -60,7 +60,7 @@
                         @endif
                     </td>
                     <td class="text-center " style="height: 50px;">
-                        @switch ($orderItem->status)
+                        @switch ($order->status)
                         @case('pending')
                         <span class="badge bg-warning">
                             <p class=" mt-1 mb-1 " style="margin:0 7px 0 7px">Đang chờ</p>
@@ -84,16 +84,16 @@
                         @endswitch
                     </td>
 
-                    <td class="text-center">{{ $orderItem->placed_at?->format('d/m/Y H:i') ?? 'Chưa xác định' }}</td>
+                    <td class="text-center">{{ $order->placed_at?->format('d/m/Y H:i') ?? 'Chưa xác định' }}</td>
 
                     <td class="text-center">
                         <div class="d-flex justify-content-center align-items-center gap-2">
 
-                            <a title="Chi tiết" href="{{ route('admin.order.show', $orderItem->id) }}"
+                            <a title="Chi tiết" href="{{ route('admin.order.show', $order->id) }}"
                                 class="btn btn-primary **btn-sm**"><i class="bi bi-eye"></i>
                             </a>
-                            @if ($orderItem->status == 'pending' || $orderItem->status == 'confirmed')
-                            <a title="Chỉnh sửa" href="{{ route('admin.order.edit', $orderItem->id) }}"
+                            @if ($order->status == 'pending' || $order->status == 'confirmed')
+                            <a title="Chỉnh sửa" href="{{ route('admin.order.edit', $order->id) }}"
                                 class="btn btn-warning **btn-sm**">
                                 <i class="bi bi-pencil-square"></i>
                             </a>
@@ -106,7 +106,7 @@
             </tbody>
         </table>
         <div>
-            {{ $orderItems->links() }}
+            {{ $orders->links() }}
         </div>
     </div>
 </div>

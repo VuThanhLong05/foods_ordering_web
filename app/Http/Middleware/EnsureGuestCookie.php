@@ -16,7 +16,6 @@ class EnsureGuestCookie
         if (Auth::check()) {
             return $next($request);
         }
-
         $cookieName = 'guest_cookie';
         $cookie = $request->cookie($cookieName);
 

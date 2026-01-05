@@ -132,6 +132,12 @@
 }
 
 /* Featured Products Section */
+#promotion-section{
+    scroll-margin-top: 200px;
+}
+#featured-section{
+    scroll-margin-top: 150px;
+}
 .featured-section {
     padding: 60px 0;
     background: var(--light);

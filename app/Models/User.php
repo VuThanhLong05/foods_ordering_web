@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 // use App\Notifications\VerifyEmailQueued;  //verify user register if use
 // use Illuminate\Contracts\Auth\MustVerifyEmail;//verify user register if use
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
@@ -30,6 +31,7 @@ class User extends Authenticatable
         'phone',
         'address',
         'role',
+        'customer_id'
     ];
 
     /**
@@ -55,7 +57,7 @@ class User extends Authenticatable
         ];
     }
 
-    public function customer(): HasOne
+    public function customer(): hasOne
     {
         // Quan hệ 1:1: Một User có MỘT Customer.
         // Eloquent sẽ tìm customer có user_id = user.id

@@ -20,7 +20,7 @@ class OrderClientController extends Controller
         $query = Order::query();
 
         if (Auth::check()) {
-            $query->where('user_id', Auth::id());
+            $query->where('customer_id', Auth::user()->customer->id);
         } else {
             $guestCookie = $request->cookie('guest_cookie');
             if (!$guestCookie) abort(403);
@@ -36,11 +36,10 @@ class OrderClientController extends Controller
 
     public function index(Request $request)
     {
-        $orders = $this->orderQueryByContext(
-            $request,
-            Order::with(['orderItem', 'payment'])
-                ->orderByDesc('created_at')
-        )->paginate(10);
+        $orders = $this->orderQueryByContext($request)
+            ->with(['orderItem', 'payment'])
+            ->orderByDesc('created_at')
+            ->paginate(10);
 
         return view('client.orders.index', compact('orders'));
     }
@@ -88,7 +87,7 @@ class OrderClientController extends Controller
         // LẤY CART HIỆN TẠI
         if (Auth::check()) {
             $cart = Cart::firstOrCreate([
-                'user_id' => Auth::id(),
+                'customer_id' => Auth::user()->customer->id,
             ]);
         } else {
             $guestCookie = $request->cookie('guest_cookie');

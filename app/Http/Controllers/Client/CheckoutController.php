@@ -43,7 +43,7 @@ class CheckoutController extends Controller
             $item->price * $item->quantity
         );
 
-        $customer = Auth::check() ? Auth::user() : $cart->customer;
+        $customer = Auth::check() ? Auth::user()->customer : $cart->customer;
 
         return view('client.checkout.index', compact(
             'cart',
@@ -80,7 +80,7 @@ class CheckoutController extends Controller
 
         try {
             if (Auth::check()) {
-                $user = Auth::user();
+                $customer = Auth::user()->customer;
             } else {
                 $customer = Customer::where(
                     'guest_cookie',
@@ -173,7 +173,7 @@ class CheckoutController extends Controller
             $order = Order::create([
                 'code_order'   => 'ORD-' . now()->format('Ymd') . '-' . $nextId,
 
-                'user_id'      => $user?->id ?? null,
+                // 'user_id'      => $user?->id ?? null,
                 'customer_id'  => $customer->id ?? null,
                 'promotion_id' => $promotion?->id,
 
@@ -260,10 +260,15 @@ class CheckoutController extends Controller
                     'message' => 'Giỏ hàng của bạn đang trống',
                 ]);
             }
-            $customer = Customer::where(
-                'guest_cookie',
-                $request->cookie('guest_cookie'),
-            )->first();
+            if (Auth::check()) {
+                $customer = Auth::user()->customer;
+            } else {
+                $customer = Customer::where(
+                    'guest_cookie',
+                    $request->cookie('guest_cookie')
+                )->firstOrFail();
+            }
+
             $subtotal = $items->sum(
                 fn($item) =>
                 $item->price * $item->quantity

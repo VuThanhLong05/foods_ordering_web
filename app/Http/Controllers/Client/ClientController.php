@@ -32,15 +32,16 @@ class ClientController extends Controller
             })->get();
         foreach ($allPromotions as $promotion) {
             if ($promotion->usage_limit_per_user !== null) {
-                $customer = Customer::where('guest_cookie', $request->cookie('guest_cookie'))->first();
+                if (Auth::check()) {
+                   $customer = Customer::where('id', Auth::user()->customer->id)->first();
+                } else {
+                    $customer = Customer::where('guest_cookie', $request->cookie('guest_cookie'))->first();
+                }
+                
                 $usedCountByUser = Order::where('promotion_id', $promotion->id)
                     ->where('status', '!=', 'canceled')
                     ->where(function ($q) use ($customer) {
-                        if (Auth::check()) {
-                            $q->where('user_id', Auth::id());
-                        } else {
-                            $q->where('customer_id', $customer->id);
-                        }
+                        $q->where('customer_id', $customer->id);
                     })
                     ->count();
                 if ($usedCountByUser >= $promotion->usage_limit_per_user) {
@@ -138,7 +139,7 @@ class ClientController extends Controller
             'foodItem',
             'foodItem.category',
             'comments'
-        ])->where('food_item_id', $foodItem->id);
+        ])->where('food_item_id', $foodItem->id)->orderBy('created_at', 'desc')->orderBy('up_votes', 'desc');
         $rating = (int)$request->rating;
         if ($rating >= 1 && $rating <= 5) {
             $reviewQuery->where('rating', $rating);
@@ -188,7 +189,7 @@ class ClientController extends Controller
         $orderQuery = Order::query()->with(['orderItem', 'payment'])->orderByDesc('created_at');
         if (Auth::check()) {
             $user = Auth::user();
-            $orders = $orderQuery->where('user_id', $user->id)->paginate(10);
+            $orders = $orderQuery->where('customer_id', $user->customer->id)->paginate(10);
         }
         return view('client.profile.index', compact('user', 'orders'));
     }
@@ -205,10 +206,15 @@ class ClientController extends Controller
             $user = Auth::user();
             $user = User::findOrFail($user->id);
             $user->update([
-                'name' => $request->input('name'),
                 'email' => $request->input('email'),
+                'name' => $request->input('name'),
+            ]);
+            $customer = Customer::where('user_id', $user->id)->first();
+            $customer->update([
                 'phone' => $request->input('phone'),
                 'address' => $request->input('address'),
+                'name' => $request->input('name'),
+                'email' => $request->input('email'),
             ]);
         }
         return redirect()->route('client.profile');

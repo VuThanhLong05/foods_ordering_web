@@ -30,8 +30,10 @@ class DeleteOrderAfterDays extends Command
     {
         $thresholdDate = Carbon::now()->subDays(30);
         $this->info('Starting checking and delete finished order after 30 days ');
-        $deleteOrder = Order::where('status','finished')
-                            ->orWhere('status','canceled')
+        $deleteOrder = Order::where(function($query)
+                            use($thresholdDate){
+                                $query->Where('status','finished')->orWhere('status','canceled');
+                            })
                             ->where('updated_at','<',$thresholdDate)
                             ->delete();
                             

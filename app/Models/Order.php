@@ -54,7 +54,6 @@ class Order extends Model
 
     public function user()
     {
-        // Khóa ngoại user_id có thể null
         return $this->belongsTo(User::class);
     }
 

@@ -18,10 +18,18 @@ class Customer extends Model
         'name',
         'phone',
         'email',
+        'user_id',
+        'address',
     ];
 
     public function cart()
     {
         return $this->hasOne(Cart::class);
+    }
+    public function user(){
+        return $this->belongsTo(User::class);
+    }
+    public function orders(){
+        return $this->hasMany(Order::class);
     }
 }
