@@ -34,7 +34,7 @@
                 <tr class="align-middle" data-order-id="{{ $orderItem->id }}">
                     <th scope="row">#{{$orderItems->firstItem() + $loop->index }}</th>
                     <td class="text-center">{{ $orderItem->code_order }}</td>
-                    <td class="text-center">{{ $orderItem->customer->name }}</td>
+                    <td class="text-center">{{  $orderItem->user->name ?? $orderItem->customer->name  }}</td>
                     <td class="text-center">{{ number_format($orderItem->total, 0, ',', '.') }} VND</td>
                     <td class="text-center ">
                         @if ($orderItem->payment)

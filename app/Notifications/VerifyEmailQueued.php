@@ -44,13 +44,10 @@ class VerifyEmailQueued extends Notification
     {
         $verificationUrl = $this->verificationUrl($notifiable);
 
-        // 2. Định nghĩa Text cho nút CTA
         $actionText = 'Xác Minh Email Của Tôi';
 
-        // 3. Trả về MailMessage sử dụng view tùy chỉnh
         return (new MailMessage)
             ->subject('🎉 Vui lòng Xác minh địa chỉ Email của bạn')
-            // Sử dụng view() và truyền trực tiếp các biến bạn cần
             ->view('emails.user.verify', [
                 'actionUrl' => $verificationUrl, // Biến cho nút và link dự phòng
                 'actionText' => $actionText,     // Biến cho văn bản nút

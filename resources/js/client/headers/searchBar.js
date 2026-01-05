@@ -3,9 +3,9 @@ import { debounce } from '../../debounce';
 export function searchBarHandler(event) {
     const storageUrl = document.querySelector('meta[name="storage-url"]').getAttribute('content');
     const searchForm = document.querySelector('.search-bar');
-    const searchResult = searchForm.querySelector('.live-search-results');
-    const inputQuery = searchForm.querySelector('input[name="query"]');
-    inputQuery.addEventListener('input', debounce(async function (e) {
+    const searchResult = searchForm?.querySelector('.live-search-results');
+    const inputQuery = searchForm?.querySelector('input[name="query"]');
+    inputQuery?.addEventListener('input', debounce(async function (e) {
         if (this.value.length > 0) {
             const res = await fetch(`/live-search?query=${this.value}`, {
                 method: 'GET',

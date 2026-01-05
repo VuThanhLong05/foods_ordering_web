@@ -67,14 +67,13 @@ class User extends Authenticatable
         return $this->hasOne(Cart::class);
     }
 
-    /**
-     * Gửi notification xác minh email.
-     *
-     * @return void
-     */
-//    public function sendEmailVerificationNotification() //verify user register if use
-//     {
-//         // Sử dụng VerifyEmailQueued thay vì notification mặc định
-//         $this->notify(new VerifyEmailQueued); 
-//     }
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function ReviewLikes(){
+        return $this->hasMany(ReviewLike::class);
+    
+    }
 }

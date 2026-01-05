@@ -1,22 +1,23 @@
 <?php
 
-use App\Http\Controllers\Admin\AdminChatController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Middleware\EnsureGuestCookie;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Client\CartController;
+use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Client\ClientController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
-use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FoodItemController;
-use App\Http\Controllers\Admin\OrderController;
-use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Client\PaymentController;
+use App\Http\Controllers\Admin\AdminChatController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PromotionController;
-use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\CheckoutController;
 use App\Http\Controllers\Client\ClientChatController;
-use App\Http\Controllers\Client\ClientController;
 use App\Http\Controllers\Client\OrderClientController;
-use App\Http\Controllers\Client\PaymentController;
-use App\Http\Middleware\EnsureGuestCookie;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Client\ClientReviewController;
 
 
 
@@ -166,10 +167,14 @@ Route::prefix('/')->name('client.')->group(function () {
     Route::prefix('order')->middleware([EnsureGuestCookie::class])->name('order.')->group(function () {
         Route::get('/', [OrderClientController::class, 'index'])->name('index');
         Route::get('/{id}', [OrderClientController::class, 'show'])->name('show');
-        Route::post('/review/{id}', [OrderClientController::class, 'review'])->name('review');
         Route::put('/orders/{id}/cancel', [OrderClientController::class, 'cancel'])->name('cancel');
         Route::post('/orders/{id}/reorder', [OrderClientController::class, 'reorder'])->name('reorder');
     });
+    Route::prefix('review')->middleware([EnsureGuestCookie::class])->name('review.')->group(function () {
+        Route::post('/{id}', [ClientReviewController::class, 'store'])->name('store');
+        Route::post('/like/{id}', [ClientReviewController::class, 'toggleLike'])->name('toggleLike');
+    });
+
 
     Route::get('/payment/vnpay/return', [PaymentController::class, 'vnpayReturn'])->name('payment.vnpay.return');
     Route::get('/payment/vnpay/{order}', [PaymentController::class, 'vnpay'])->name('payment.vnpay');

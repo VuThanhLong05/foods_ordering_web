@@ -33,8 +33,8 @@ window.Alpine = Alpine;
 // Alpine.start();
 
 document.addEventListener('DOMContentLoaded', () => {
-    handleBackDropClose();
     heroSlider();
+    handleBackDropClose();
     navActive();
     addToCartHandler();
     cartUxHandler();

@@ -148,10 +148,9 @@ class ClientController extends Controller
                 $q->whereNotNull('quality')->orWhereNotNull('services');
             });
         };
-        $reviews = $reviewQuery->paginate(10,['*'], 'review_page');
+        $reviews = $reviewQuery->get();
         if ($request->ajax()) {
             return ReviewResource::collection($reviews);
-        
         }
         return view('client.detailFoodItem', compact(
             'foodItem',
@@ -162,7 +161,6 @@ class ClientController extends Controller
 
     public function liveSearch(Request $request)
     {
-        Log::info($request);
         try {
             $request->validate([
                 'query' => 'nullable|string|max:255',

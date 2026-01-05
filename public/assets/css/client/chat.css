@@ -87,7 +87,7 @@
     border-radius: 6px;
 }
 
-.back-drop {
+/* .back-drop {
     position: fixed;
     inset: 0;
     background: rgba(0,0,0,0.25);
@@ -97,7 +97,7 @@
 
 .back-drop.active {
     display: block;
-}
+} */
 
 #chat-box {
     z-index: 9999;

@@ -93,6 +93,8 @@ export function heroSlider() {
         // Mobile menu toggle
         document.querySelector('.mobile-menu-btn')?.addEventListener('click', function () {
             document.querySelector('.main-nav').classList.toggle('active');
+            console.log(document.querySelector('.main-nav'));
+            
         });
 
     })

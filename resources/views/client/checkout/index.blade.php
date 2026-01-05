@@ -18,7 +18,7 @@
                     <div class="card-body">
                         <div class="mb-3">
                             <label class="form-label">Họ tên <span class="text-danger">*</span></label>
-                            <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $customer->name ?? '') }}">
+                            <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $customer->name ?? 'Khách vãng lai') }}">
                             @error('name')
                             <small class="text-danger">{{ $message }}</small>
                             @enderror

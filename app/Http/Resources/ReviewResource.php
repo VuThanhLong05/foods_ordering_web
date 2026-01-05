@@ -2,7 +2,9 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Customer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class ReviewResource extends JsonResource
@@ -14,7 +16,7 @@ class ReviewResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        
+        $user = Auth::check() ? Auth::user() : null;
          return [
             'id' => $this->id,
             'rating' => $this->rating,
@@ -27,6 +29,8 @@ class ReviewResource extends JsonResource
                 'name' => $this->customer->name ?? $this->user->name ?? 'Khách Vãng Lai',
             ],
             'category_name' => $this->foodItem->category->name ?? 'Không xác định',
+            'likes_count' => $this->up_votes ,
+            'is_liked' => $this->isLikedBy($user),
         ];                                                                                                          
     }
 }

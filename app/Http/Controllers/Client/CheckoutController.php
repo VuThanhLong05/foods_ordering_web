@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers\Client;
 
-use App\Events\OrderCreated;
-use App\Http\Controllers\Controller;
 use App\Models\Cart;
-use App\Models\Customer;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Models\Customer;
+use App\Models\OrderItem;
 use App\Models\Promotion;
-use App\Services\Client\CartService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Events\Order\OrderCreated;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use App\Services\Client\CartService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class CheckoutController extends Controller
@@ -30,7 +31,7 @@ class CheckoutController extends Controller
         $cart = $this->cartService->getCart($request);
 
         $items = $cart->items()->with('foodItem')->get();
-        
+
         if ($items->isEmpty()) {
             return redirect()
                 ->route('client.cart.index')
@@ -69,7 +70,6 @@ class CheckoutController extends Controller
 
         $cart = $this->cartService->getCart($request);
         $items = $cart->items()->with('foodItem')->get();
-
         if ($items->isEmpty()) {
             return redirect()
                 ->route('client.cart.index')
@@ -80,7 +80,7 @@ class CheckoutController extends Controller
 
         try {
             if (Auth::check()) {
-                $customer = Auth::user();
+                $user = Auth::user();
             } else {
                 $customer = Customer::where(
                     'guest_cookie',
@@ -173,8 +173,8 @@ class CheckoutController extends Controller
             $order = Order::create([
                 'code_order'   => 'ORD-' . now()->format('Ymd') . '-' . $nextId,
 
-                'user_id'      => Auth::id(),
-                'customer_id'  => $customer->id,
+                'user_id'      => $user?->id ?? null,
+                'customer_id'  => $customer->id ?? null,
                 'promotion_id' => $promotion?->id,
 
                 'subtotal' => $subtotal,
@@ -187,7 +187,6 @@ class CheckoutController extends Controller
                 'pickup_time' => $validated['pickup_time'] ?? null,
                 'placed_at' => now(),
             ]);
-
             foreach ($items as $item) {
                 OrderItem::create([
                     'order_id' => $order->id,

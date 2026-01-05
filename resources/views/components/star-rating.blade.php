@@ -4,7 +4,7 @@
     'order_id'])
 
 <div class="card col-6 start-50 top-50 translate-middle position-fixed" style="z-index:1001">
-    <form action="{{ route('client.order.review', $order_id) }}" method="POST">
+    <form action="{{ route('client.review.store', $order_id) }}" method="POST">
         @csrf
         <div class="card-body d-flex flex-column  justify-content-between align-content-center w-100 " x-data="{ 
                 rating: {{ $value }}, 

@@ -14,7 +14,8 @@ class Review extends Model
         'food_item_id',
         'quality',
         'services',
-        'rating'
+        'rating',
+        'up_votes',
     ];
     public function user()
     {
@@ -35,6 +36,15 @@ class Review extends Model
     public function order()
     {
         return $this->belongsTo(Order::class);
+    }
+     public function likes()
+    {
+        return $this->hasMany(ReviewLike::class);
+    }
+    public function isLikedBy($user)
+    {
+        if (!$user) return false;
+        return $this->likes->where('user_id', $user->id)->isNotEmpty();
     }
 
 }

@@ -92,10 +92,10 @@
                     <span class="label">Giảm:</span>
                     <span class="mb-3 promotion-val-inf fw-bold"></span>
                </div>
-               <div class=" col-5">
+               {{-- <div class=" col-5">
                 <span class="label">Số lượt còn lại:</span>
                  <span class="mb-3 promotion-count fw-bold">3</span>
-               </div>
+               </div> --}}
            </div >
             <div class="d-flex justify-content-between pt-3 align-items-center row " style="width:100%;">
                 <button type="button" class=" justify-content-center col-6  rounded-2 btn border border-neutral-50 promotion-popup-close"

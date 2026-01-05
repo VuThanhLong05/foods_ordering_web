@@ -115,7 +115,7 @@
     </div>
 
     <!-- Main Navigation -->
-    <nav class="main-nav">
+    <nav class="main-nav ">
         <div class="container">
             <ul>
                 <li><a href="{{ url('/') }}" class="nav-item {{ request()->routeIs('client.home') ? 'active' : '' }}"><i

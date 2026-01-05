@@ -12,10 +12,8 @@ use App\Models\Customer;
 use App\Models\FoodItem;
 use App\Events\ReviewPosted;
 use Illuminate\Http\Request;
-use App\Events\OrderStatusUpdated;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
+    use Illuminate\Support\Facades\Auth;
 
 class OrderClientController extends Controller
 {
@@ -199,48 +197,5 @@ class OrderClientController extends Controller
         }
 
         return redirect()->route('client.cart.index')->with('success', 'Đã thêm các sản phẩm vào giỏ hàng!');
-    }
-    public function review(Request $request, $id)
-    {
-
-        $user_id = null;
-        $customer_id = null;
-        $review = null;
-        $request->validate([
-            'rating' => 'required|integer|min:1|max:5',
-            'comment' => 'nullable|string|max:500',
-            'quality' => 'nullable|string|max:500',
-            'services' => 'nullable|string|max:500',
-        ]);
-        if (Auth::check()) {
-            $user_id = Auth::id();
-            $review = Review::where('user_id', $user_id);
-            
-        } else {
-            $guestCookie = $request->cookie('guest_cookie');
-            $customer_id = Customer::where('guest_cookie', $guestCookie)->first()?->id;
-            $review = Review::where('customer_id', $customer_id);
-        }
-        $orderItems = Order::findOrFail($id)->orderItem;
-        DB::transaction(function () use ($request, $user_id, $customer_id, $id, $orderItems,$review) {
-            foreach ($orderItems as $item) {
-                $review = Review::create([
-                    'user_id' => $user_id,
-                    'customer_id' => $customer_id,
-                    'food_item_id' => $item->food_item_id,
-                    'order_id' => $id,
-                    'rating' => $request->input('rating'),
-                    'quality' => $request->input('quality'),
-                    'services' => $request->input('services'),
-                    'comment' => $request->input('comment'),
-                ]);
-                $review->comments()->create([
-                    'comment' => $request->input('comment'),
-                ]);
-                broadcast(new ReviewPosted($review));
-            }
-        });
-        
-        return redirect()->back();
     }
 }

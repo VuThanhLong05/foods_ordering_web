@@ -33,7 +33,7 @@ class OrderController extends Controller
     public function index()
     {
         //
-        $orderItems = Order::with(['customer', 'payment'])
+        $orderItems = Order::with(['customer', 'payment','user'])
             ->orderBy('status', 'asc')
             ->orderBy('created_at', 'desc')
             ->where('deleted_at', null)
