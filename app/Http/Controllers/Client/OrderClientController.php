@@ -5,197 +5,117 @@ namespace App\Http\Controllers\Client;
 use App\Events\Order\OrderStatusUpdated;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
-use App\Models\Order;
-use App\Models\Review;
 use App\Models\CartItem;
 use App\Models\Customer;
-use App\Models\FoodItem;
-use App\Events\ReviewPosted;
+use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-    use Illuminate\Support\Facades\Auth;
 
 class OrderClientController extends Controller
 {
-    public function index(Request $request)
+    // HỖ TRỢ: LẤY ORDER THEO ĐÚNG NGỮ CẢNH (USER / GUEST)
+    protected function orderQueryByContext(Request $request)
     {
-        $ordersQuery = Order::query()->with(['orderItem', 'payment'])->orderByDesc('created_at');
+        $query = Order::query();
 
         if (Auth::check()) {
-            // USER ĐĂNG NHẬP
-            $ordersQuery->where('user_id', Auth::id());
+            $query->where('user_id', Auth::id());
         } else {
-            // KHÁCH VÃNG LAI
             $guestCookie = $request->cookie('guest_cookie');
-
-            if (!$guestCookie) {
-                return view('client.orders.index', [
-                    'orders' => collect(),
-                ]);
-            }
+            if (!$guestCookie) abort(403);
 
             $customer = Customer::where('guest_cookie', $guestCookie)->first();
+            if (!$customer) abort(403);
 
-            if (!$customer) {
-                return view('client.orders.index', [
-                    'orders' => collect(),
-                ]);
-            }
-
-            $ordersQuery->where('customer_id', $customer->id);
+            $query->where('customer_id', $customer->id);
         }
 
-        $orders = $ordersQuery->paginate(10);
+        return $query;
+    }
+
+    public function index(Request $request)
+    {
+        $orders = $this->orderQueryByContext(
+            $request,
+            Order::with(['orderItem', 'payment'])
+                ->orderByDesc('created_at')
+        )->paginate(10);
 
         return view('client.orders.index', compact('orders'));
     }
 
     public function show(Request $request, $id)
     {
-        $orderQuery = Order::with([
-            'orderItem.foodItem',
-            'payment',
-            'review',
-            'review.comments',
-        ]);
+        $order = $this->orderQueryByContext($request)
+            ->with(['orderItem.foodItem', 'payment'])
+            ->where('id', $id)
+            ->firstOrFail();
 
-        if (Auth::check()) {
-            // USER đăng nhập
-            $orderQuery->where('user_id', Auth::id());
-        } else {
-            // KHÁCH VÃNG LAI
-            $guestCookie = $request->cookie('guest_cookie');
-
-            if (!$guestCookie) {
-                abort(403);
-            }
-
-            $customer = Customer::where('guest_cookie', $guestCookie)->first();
-
-            if (!$customer) {
-                abort(403);
-            }
-
-            $orderQuery->where('customer_id', $customer->id);
-        }
-        $order = $orderQuery->where('id', $id)->firstOrFail();
         return view('client.orders.show', compact('order'));
     }
 
     public function cancel(Request $request, $id)
     {
-        // Lấy order theo quyền của user hoặc customer guest
-        $orderQuery = Order::query();
+        $order = $this->orderQueryByContext($request)
+            ->where('id', $id)
+            ->firstOrFail();
 
-        if (Auth::check()) {
-            $orderQuery->where('user_id', Auth::id());
-        } else {
-            $guestCookie = $request->cookie('guest_cookie');
-            if (!$guestCookie) {
-                return $request->wantsJson()
-                    ? response()->json(['message' => 'Unauthorized'], 403)
-                    : abort(403);
-            }
-
-            $customer = Customer::where('guest_cookie', $guestCookie)->first();
-            if (!$customer) {
-                return $request->wantsJson()
-                    ? response()->json(['message' => 'Unauthorized'], 403)
-                    : abort(403);
-            }
-
-            $orderQuery->where('customer_id', $customer->id);
-        }
-
-        $order = $orderQuery->where('id', $id)->firstOrFail();
-
-        // Chỉ cho phép hủy khi trạng thái = pending
         if ($order->status !== 'pending') {
-            $errorMessage = 'Đơn hàng không thể hủy!';
+            $msg = 'Đơn hàng không thể hủy!';
             return $request->wantsJson()
-                ? response()->json(['message' => $errorMessage], 422)
-                : redirect()->back()->with('error', $errorMessage);
+                ? response()->json(['message' => $msg], 422)
+                : back()->with('error', $msg);
         }
 
-        // Cập nhật trạng thái
-        $order->status = 'canceled';
-        $order->save();
+        $order->update(['status' => 'canceled']);
 
         broadcast(new OrderStatusUpdated($order));
 
-        $successMessage = 'Hủy đơn hàng thành công!';
+        $msg = 'Hủy đơn hàng thành công!';
         return $request->wantsJson()
-            ? response()->json(['message' => $successMessage])
-            : redirect()->back()->with('success', $successMessage);
+            ? response()->json(['message' => $msg])
+            : back()->with('success', $msg);
     }
 
     public function reorder(Request $request, $id)
     {
-        // --- B1: Lấy order đúng quyền ---
-        $orderQuery = Order::with('orderItem.foodItem');
+        $order = $this->orderQueryByContext($request)
+            ->with('orderItem.foodItem')
+            ->where('id', $id)
+            ->firstOrFail();
 
-        if (Auth::check()) {
-            $orderQuery->where('user_id', Auth::id());
-        } else {
-            $guestCookie = $request->cookie('guest_cookie');
-
-            if (!$guestCookie) abort(403);
-
-            $customer = Customer::where('guest_cookie', $guestCookie)->first();
-            if (!$customer) abort(403);
-
-            $orderQuery->where('customer_id', $customer->id);
-        }
-
-        $order = $orderQuery->where('id', $id)->firstOrFail();
-
-
-        // --- B2: Lấy hoặc tạo Cart ---
+        // LẤY CART HIỆN TẠI
         if (Auth::check()) {
             $cart = Cart::firstOrCreate([
                 'user_id' => Auth::id(),
             ]);
         } else {
             $guestCookie = $request->cookie('guest_cookie');
-
-            // KHÔNG tạo cookie mới nếu đã có → dùng lại
-            if (!$guestCookie) {
-                $guestCookie = uniqid('guest_', true);
-                cookie()->queue('guest_cookie', $guestCookie, 60 * 24 * 30);
-            }
-
-            $customer = Customer::firstOrCreate([
-                'guest_cookie' => $guestCookie,
-            ]);
+            $customer = Customer::where('guest_cookie', $guestCookie)->firstOrFail();
 
             $cart = Cart::firstOrCreate([
                 'customer_id' => $customer->id,
             ]);
         }
 
-
-        // --- B3: Thêm lại sản phẩm vào giỏ ---
+        // THÊM LẠI SẢN PHẨM VÀO GIỎ HÀNG
         foreach ($order->orderItem as $item) {
-
-            $cartItem = CartItem::where([
-                'cart_id'      => $cart->id,
-                'food_item_id' => $item->food_item_id,
-            ])->first();
-
-            if ($cartItem) {
-                // tăng số lượng nếu đã tồn tại
-                $cartItem->increment('quantity', $item->quantity);
-            } else {
-                // thêm mới nếu chưa có
-                CartItem::create([
+            CartItem::updateOrCreate(
+                [
                     'cart_id'      => $cart->id,
                     'food_item_id' => $item->food_item_id,
-                    'price'        => $item->price,
-                    'quantity'     => $item->quantity,
-                ]);
-            }
+                ],
+                [
+                    'price'    => $item->price,
+                    'quantity' => DB::raw("quantity + {$item->quantity}")
+                ]
+            );
         }
 
-        return redirect()->route('client.cart.index')->with('success', 'Đã thêm các sản phẩm vào giỏ hàng!');
+        return redirect()
+            ->route('client.cart.index')
+            ->with('success', 'Đã thêm các sản phẩm vào giỏ hàng!');
     }
 }
+
