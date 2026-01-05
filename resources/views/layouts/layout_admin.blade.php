@@ -16,8 +16,6 @@
     {{-- Custom admin CSS --}}
     <link rel="stylesheet" href="{{ asset('assets/css/admin/layout.css') }}">
 
-    @vite(['resources/js/app.js'])
-
 </head>
 
 <body data-order-id="{{ $order->id ?? '' }}">
@@ -55,7 +53,7 @@
 
     {{-- Custom JS --}}
     <script src="{{ asset('assets/js/admin/layout.js') }}"></script>
-    @vite(['resources/js/admin/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/admin/app.js', 'resources/js/app'])
 
     @stack('scripts')
 </body>
