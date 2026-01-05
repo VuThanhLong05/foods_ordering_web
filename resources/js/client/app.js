@@ -10,6 +10,7 @@ import {profileDetail} from './profile/profile'
 import { handlePromotionPopup } from './components/promotionPopup';
 import { reviewHandle } from './orderDetail/orderDetail';
 import { handleBackDropClose } from './utilities/backDropClose';
+import { loadNotificationBadge, loadNotifications } from "./notification";
 
 import Alpine from 'alpinejs';
 
@@ -28,6 +29,11 @@ if (document.body.dataset.page === "order-show") {
 
 import("./orderRealtime/order-realtime-core");
 
+document.addEventListener("DOMContentLoaded", () => {
+    loadNotificationBadge();
+    loadNotifications();
+});
+
 window.Alpine = Alpine;
 
 // Alpine.start();
@@ -44,6 +50,6 @@ document.addEventListener('DOMContentLoaded', () => {
     promotionChecker();
     handlePromotionPopup();
     reviewHandle();
-    
+
 });
 

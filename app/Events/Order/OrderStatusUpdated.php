@@ -5,25 +5,54 @@ namespace App\Events\Order;
 use App\Models\Order;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 
 class OrderStatusUpdated implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $order;
+    public Order $order;
+    public int $notificationId;
 
-    public function __construct(Order $order)
+    /**
+     * @param Order $order
+     * @param int   $notificationId  ID notification vừa tạo
+     */
+    public function __construct(Order $order, int $notificationId)
     {
         $this->order = $order->load([
             'payment',
             'customer',
         ]);
+
+        $this->notificationId = $notificationId;
+    }
+
+    public function broadcastWith(): array
+    {
+        return [
+            'notification_id' => $this->notificationId,
+
+            'order' => [
+                'id'         => $this->order->id,
+                'code_order' => $this->order->code_order,
+                'status'     => $this->order->status,
+                'payment'    => $this->order->payment,
+                // 'method'    => $this->order->payment?->method,
+            ],
+
+            'message' => "Đơn hàng #{$this->order->code_order} được quán: " .
+                match ($this->order->status) {
+                    'pending'   => 'chờ xác nhận',
+                    'confirmed' => 'đã xác nhận',
+                    'finished'  => 'đã hoàn thành',
+                    'canceled'  => 'đã hủy',
+                    default     => $this->order->status,
+                },
+        ];
     }
 
     public function broadcastOn(): array

@@ -1,8 +1,11 @@
 import {
     subscribeOrderChannel,
     showClientToast,
-    renderStatusText
+    renderStatusText,
 } from "./order-realtime-core";
+
+import { incrementNotificationBadge } from "./order-realtime-core";
+import { appendNotificationRealtime } from "./order-realtime-core";
 
 console.log("🔥 order-index-realtime loaded");
 
@@ -10,24 +13,29 @@ console.log("🔥 order-index-realtime loaded");
     const rowExists = document.querySelector("tr[data-order-id]");
     if (!rowExists) return;
 
-    const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.content;
+    const CSRF_TOKEN = document.querySelector(
+        'meta[name="csrf-token"]'
+    )?.content;
 
     subscribeOrderChannel(handleOrderUpdate);
 
-    function handleOrderUpdate(order) {
-        console.log("📡 INDEX nhận update:", order);
+    function handleOrderUpdate(payload) {
+        console.log("📡 INDEX nhận update:", payload);
 
+        const { order, notification_id, message } = payload;
         const row = document.querySelector(`tr[data-order-id="${order.id}"]`);
         if (!row) return;
 
         updateIndexRow(row, order);
 
-        // Hiển thị toast thông báo
+        incrementNotificationBadge();
+        appendNotificationRealtime(payload);
+
         showClientToast(
-        `Đơn hàng <b>#${order.code_order}</b> trạng thái: ${renderStatusText(
-            order.status
-        )}`
-    );
+            `Đơn hàng <b>#${
+                order.code_order
+            }</b> trạng thái: ${renderStatusText(order.status)}`
+        );
     }
 
     function updateIndexRow(row, order) {
@@ -49,8 +57,6 @@ console.log("🔥 order-index-realtime loaded");
         row.classList.add("table-info");
         setTimeout(() => row.classList.remove("table-info"), 3000);
     }
-
-    // ===== RENDER GIỮ NGUYÊN JS GỐC =====
 
     function renderIndexStatus(status) {
         switch (status) {
@@ -121,9 +127,12 @@ console.log("🔥 order-index-realtime loaded");
             `;
         }
 
-        if (payment && payment.status === 0 &&
+        if (
+            payment &&
+            payment.status === 0 &&
             order.status !== "finished" &&
-            order.status !== "canceled") {
+            order.status !== "canceled"
+        ) {
             html += `
                 <a href="${baseUrl}/payment/vnpay/${order.id}"
                    class="btn btn-outline-info btn-sm">

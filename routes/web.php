@@ -1,23 +1,30 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Middleware\EnsureGuestCookie;
-use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\OrderController;
-use App\Http\Controllers\Client\CartController;
-use App\Http\Controllers\Admin\ProfileController;
-use App\Http\Controllers\Client\ClientController;
+use App\Http\Controllers\Admin\AdminChatController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
-use App\Http\Controllers\Admin\FoodItemController;
-use App\Http\Controllers\Client\PaymentController;
-use App\Http\Controllers\Admin\AdminChatController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FoodItemController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\PromotionController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\CheckoutController;
 use App\Http\Controllers\Client\ClientChatController;
-use App\Http\Controllers\Client\OrderClientController;
+use App\Http\Controllers\Client\ClientController;
 use App\Http\Controllers\Client\ClientReviewController;
+use App\Http\Controllers\Client\OrderClientController;
+use App\Http\Controllers\Client\OrderNotificationController;
+use App\Http\Controllers\Client\PaymentController;
+use App\Http\Middleware\EnsureGuestCookie;
+use App\Models\OrderNotification;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+
+
+
 
 
 
@@ -129,6 +136,23 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
             Route::get('/food-items-by-category/{id}', [OrderController::class, 'getFoodItemsByCategory'])->name('getFoodItemsByCategory');
         });
     });
+});
+
+Route::get('/notifications/unread-count', function (Request $request) {
+
+    if (Auth::check()) {
+        return OrderNotification::where('user_id', Auth::id())->whereNull('read_at')->count();
+    }
+
+    $guestCookie = $request->cookie('guest_cookie');
+    if (!$guestCookie) return 0;
+
+    return OrderNotification::where('guest_cookie', $guestCookie)->whereNull('read_at')->count();
+});
+
+Route::prefix('notifications')->group(function () {
+    Route::get('/', [OrderNotificationController::class, 'index']);
+    Route::post('{id}/read', [OrderNotificationController::class, 'markRead']);
 });
 
 // Client

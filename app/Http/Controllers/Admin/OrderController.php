@@ -33,7 +33,7 @@ class OrderController extends Controller
     public function index()
     {
         //
-        $orderItems = Order::with(['customer', 'payment','user'])
+        $orderItems = Order::with(['customer', 'payment', 'user'])
             ->orderBy('status', 'asc')
             ->orderBy('created_at', 'desc')
             ->where('deleted_at', null)
@@ -45,7 +45,7 @@ class OrderController extends Controller
 
     public function show(string $id)
     {
-        $order = Order::with(['promotion', 'customer', 'orderItem', 'payment'])->findOrFail($id);
+        $order = Order::with(['promotion', 'customer', 'orderItem', 'payment', 'user'])->findOrFail($id);
         $orderItems = $order->orderItem;
         return view('admin.Orders.show', compact('order', 'orderItems'));
     }
@@ -53,42 +53,74 @@ class OrderController extends Controller
 
     public function edit(string $id)
     {
-        $order = Order::with(['promotion', 'customer', 'orderItem', 'payment'])->findOrFail($id);
+        $order = Order::with(['promotion', 'customer', 'orderItem', 'payment', 'user'])->findOrFail($id);
         $foodItems = FoodItem::all();
         $categories = Category::all();
         $orderItems = $order->orderItem;
         return view('admin.Orders.edit', compact('order', 'orderItems', 'foodItems', 'categories'));
     }
 
-
     public function update(OrderRequest $request, string $id)
     {
-        $order = Order::with('payment')->findOrFail($id);
+        $order = Order::with(['payment', 'customer'])->findOrFail($id);
 
-        if ($order->status === 'finished') {
-            return redirect()->back()->with('error', 'Không thể cập nhật đơn hàng ở trạng thái hoành thành.');
-        } elseif ($order->status === 'canceled') {
-            return redirect()->back()->with('error', 'Không thể cập nhật đơn hàng đã bị hủy.');
+        if (in_array($order->status, ['finished', 'canceled'])) {
+            return back()->with(
+                'error',
+                'Không thể cập nhật đơn hàng ở trạng thái này.'
+            );
         }
 
+        $oldStatus = $order->status;
+
+        // 1. Update order
         $order->update($request->validated());
-        $paymentMethod =  $request->input('payment_method');
-        $paymentStatus =  $request->input('payment_status');
-        $paymentData = [
-            'method' => $paymentMethod,
-            'status' => $paymentStatus,
-        ];
 
+        // 2. Update payment (nếu có)
         if ($order->payment) {
-            $order->payment->update($paymentData);
+            $order->payment->update([
+                'method' => $request->input('payment_method'),
+                'status' => $request->input('payment_status'),
+            ]);
         }
 
-        broadcast(new OrderStatusUpdated($order));
+        // Reload data cho chính xác
+        $order->refresh()->load(['payment', 'customer']);
 
-        $this->invoiceService->sendInvoice($order);
-        return redirect()->back()->with('message', 'Đơn hàng đã được cập nhật thành công.');
+        // 3. Chỉ khi status thay đổi
+        // if ($oldStatus !== $order->status) {
+            $notification = \App\Models\OrderNotification::create([
+                'order_id'     => $order->id,
+                'user_id'      => $order->user_id,
+                'customer_id'  => $order->customer_id,
+                'guest_cookie' => $order->customer?->guest_cookie,
+                'type'         => 'order_status',
+                'data' => [
+                    'order_id'   => $order->id,
+                    'code_order' => $order->code_order,
+                    'old_status' => $oldStatus,
+                    'new_status' => $order->status,
+                    'message'    => "Đơn hàng #{$order->code_order} được quán: " .
+                        match ($order->status) {
+                            'pending'   => 'chờ xác nhận',
+                            'confirmed' => 'đã xác nhận',
+                            'finished'  => 'đã hoàn thành',
+                            'canceled'  => 'đã hủy',
+                            default     => $order->status,
+                        },
+                ],
+            ]);
+        // }
+
+        broadcast(new OrderStatusUpdated($order, $notification->id));
+
+        // 3.3 Gửi invoice nếu hoàn thành
+        if ($order->status === 'finished') {
+            $this->invoiceService->sendInvoice($order);
+        }
+
+        return back()->with('message', 'Đơn hàng đã được cập nhật thành công.');
     }
-
 
 
     public function updateItems(OrderItemRequest $request, string $id)
@@ -99,7 +131,7 @@ class OrderController extends Controller
 
         if ($orderItem->order->status === 'finished') {
             return redirect()->back()->with('error', 'Không thể chỉnh sửa món ăn khi đơn hàng đã Hoàn thành.');
-        }elseif ($orderItem->order->status === 'canceled') {
+        } elseif ($orderItem->order->status === 'canceled') {
             return redirect()->back()->with('error', 'Không thể chỉnh sửa món ăn khi đơn hàng đã Hủy.');
         }
 
@@ -132,7 +164,7 @@ class OrderController extends Controller
 
         if ($order->status === 'finished') {
             return redirect()->back()->with('error', 'Không thể thêm món ăn khi đơn hàng đã Hoàn thành.');
-        }elseif ($order->status === 'canceled') {
+        } elseif ($order->status === 'canceled') {
             return redirect()->back()->with('error', 'Không thể thêm món ăn khi đơn hàng đã Hủy.');
         }
 

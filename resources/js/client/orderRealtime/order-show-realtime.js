@@ -1,8 +1,11 @@
 import {
     subscribeOrderChannel,
     showClientToast,
-    renderStatusText
+    renderStatusText,
 } from "./order-realtime-core";
+
+import { incrementNotificationBadge } from "./order-realtime-core";
+import { appendNotificationRealtime } from "./order-realtime-core";
 
 console.log("🔥 order-show-realtime loaded");
 
@@ -12,18 +15,26 @@ console.log("🔥 order-show-realtime loaded");
 
     const CURRENT_ORDER_ID = container.dataset.orderId;
 
-    const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.content || "";
+    const CSRF_TOKEN =
+        document.querySelector('meta[name="csrf-token"]')?.content || "";
 
     subscribeOrderChannel(handleOrderUpdate);
 
-    function handleOrderUpdate(order) {
-        console.log("📡 SHOW nhận update:", order);
+    function handleOrderUpdate(payload) {
+        console.log("📡 SHOW nhận update:", payload);
+
+        const { order, notification_id, message } = payload;
         if (String(order.id) !== String(CURRENT_ORDER_ID)) return;
 
         updateShowPage(order);
 
+        incrementNotificationBadge();
+        appendNotificationRealtime(payload);
+
         showClientToast(
-            `Đơn hàng <b>#${order.code_order}</b> trạng thái: ${renderStatusText(order.status)}`
+            `Đơn hàng <b>#${
+                order.code_order
+            }</b> trạng thái: ${renderStatusText(order.status)}`
         );
     }
 
@@ -41,13 +52,17 @@ console.log("🔥 order-show-realtime loaded");
             `;
         }
 
-        const payment = document.querySelector("[data-payment-status-container]");
+        const payment = document.querySelector(
+            "[data-payment-status-container]"
+        );
         if (payment) {
             payment.innerHTML = `
                 <small class="text-muted d-block mb-1">Trạng thái thanh toán</small>
-                ${order.payment?.status == 1
-                    ? `<span class="badge bg-success px-3 py-2">Đã thanh toán</span>`
-                    : `<span class="badge bg-warning px-3 py-2">Chưa thanh toán</span>`}
+                ${
+                    order.payment?.status == 1
+                        ? `<span class="badge bg-success px-3 py-2">Đã thanh toán</span>`
+                        : `<span class="badge bg-warning px-3 py-2">Chưa thanh toán</span>`
+                }
             `;
         }
     }

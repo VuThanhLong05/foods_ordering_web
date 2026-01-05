@@ -33,10 +33,43 @@
                 </form>
 
                 <div class="nav-icons">
-                    <!-- <a href="#" class="nav-icon">
-                        <i class="fas fa-heart"></i>
-                        <span>Yêu thích</span>
-                    </a> -->
+                    <div class="dropdown">
+                        <button
+                            class="btn position-relative"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+
+                            <i class="bi bi-bell"></i>
+
+                            <span
+                                id="notification-badge"
+                                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">
+                                0
+                            </span>
+                        </button>
+
+                        <ul
+                            class="dropdown-menu dropdown-menu-end p-0"
+                            style="width: 360px; max-height: 420px; overflow-y: auto;"
+                            id="notification-list">
+
+                            <li class="dropdown-header fw-bold px-3 py-2">
+                                Thông báo
+                            </li>
+
+                            <div id="notification-list"></div>
+
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+                            <li class="text-center py-2">
+                                <a href="#" class="small text-muted">Xem tất cả</a>
+                            </li>
+                        </ul>
+                    </div>
+
                     <a href="{{route('client.cart.index')}}" class="nav-icon">
                         <i class="bi bi-basket2" title="Giỏ hàng"></i>
                         <span class="badge1" id="cart-badge-count">{{ $cartCount }}</span>
@@ -133,4 +166,3 @@
         </div>
     </nav>
 </header>
-
