@@ -31,6 +31,7 @@
         window.AUTH_USER_ID = @json(Auth::id());
         window.GUEST_COOKIE = @json(request()->cookie('guest_cookie'));
     </script>
+    <!-- @vite(['resources/css/app.css']) -->
 
 </head>
 
@@ -87,7 +88,7 @@
         @endif
     </script>
     {{-- Import Chat JS --}}
-        @vite(['resources/css/app.css', 'resources/js/client/app.js', 'resources/js/app'])
+        @vite(['resources/js/client/app.js', 'resources/js/app.js'])
 
     @stack('scripts')
 
