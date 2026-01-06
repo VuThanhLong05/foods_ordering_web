@@ -95,7 +95,7 @@
                                         <h3 class="product-name">{{ $product->name }}</h3>
                                         <div class="w-100 justify-content-between align-content-start d-flex">
                                             @php
-                                                $rating = (!is_null($product->rating) && !is_null($product->rating)) ? App\utils\RatingUtil::avgRating($product->rating,$product->review_count) : 0;
+                                                $rating = (!is_null($product->rating) && !is_null($product->rating)) ? App\Utils\RatingUtil::avgRating($product->rating,$product->review_count) : 0;
                                             @endphp
                                             <x-five-star-rating :rating="$rating"/>
                                             @if($product->sold_count > 0)
