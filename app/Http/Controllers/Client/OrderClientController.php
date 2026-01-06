@@ -92,7 +92,6 @@ class OrderClientController extends Controller
         } else {
             $guestCookie = $request->cookie('guest_cookie');
             $customer = Customer::where('guest_cookie', $guestCookie)->firstOrFail();
-
             $cart = Cart::firstOrCreate([
                 'customer_id' => $customer->id,
             ]);
@@ -107,7 +106,7 @@ class OrderClientController extends Controller
                 ],
                 [
                     'price'    => $item->price,
-                    'quantity' => DB::raw("quantity + {$item->quantity}")
+                    'quantity' => DB::raw("quantity + {$item->quantity} -1")
                 ]
             );
         }
