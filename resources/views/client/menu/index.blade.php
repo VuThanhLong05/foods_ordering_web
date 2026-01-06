@@ -117,7 +117,7 @@
                                                     <h5 class="card-title product-name fw-semibold text-dark">{{ $item->name }}</h5>
                                                     <div class="w-100 justify-content-between align-content-start d-flex">
                                                         @php
-                                                            $rating = (!is_null($item->rating) && !is_null($item->rating)) ? App\utils\RatingUtil::avgRating($item->rating,$item->review_count) : 0;
+                                                            $rating = (!is_null($item->rating) && !is_null($item->rating)) ? App\Utils\RatingUtil::avgRating($item->rating,$item->review_count) : 0;
                                                         @endphp
                                                         <x-five-star-rating :rating="$rating"/>
                                                         <span class="label text-center product-sold-count align-content-end" style="font-size: small;">Đã bán {{ is_null($item->sold_count) ? '0' : numberToText($item->sold_count) }}</span>
