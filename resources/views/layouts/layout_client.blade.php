@@ -32,7 +32,6 @@
         window.GUEST_COOKIE = @json(request()->cookie('guest_cookie'));
     </script>
 
-    @vite(['resources/js/app.js'])
 </head>
 
 <body data-page="@yield('page')">
@@ -88,10 +87,9 @@
         @endif
     </script>
     {{-- Import Chat JS --}}
-    @vite(['resources/js/client/app.js'])
+        @vite(['resources/css/app.css', 'resources/js/client/app.js', 'resources/js/app'])
 
     @stack('scripts')
-    
 
 </body>
 

@@ -39,30 +39,74 @@ function getStatusHtml(status) {
     }
 }
 
-// Hàm hiển thị Toast thông báo
+// Hàm hiển thị Toast thông báo Admin
 function showAdminToast(message) {
-    const container = document.getElementById("toast-container");
-    if (!container) return;
+    // 1. Kiểm tra xem container đã có chưa
+    let container = document.getElementById("toast-floating-container");
 
+    // Nếu chưa có, tạo mới và gắn thẳng vào BODY (quan trọng để thoát khỏi layout cũ)
+    if (!container) {
+        container = document.createElement("div");
+        container.id = "toast-floating-container";
+
+        // CSS trực tiếp để đảm bảo nó NỔI và cố định góc trên phải
+        container.style.position = "fixed";
+        container.style.top = "20px";
+        container.style.right = "20px";
+        container.style.zIndex = "999999"; // Số lớn để đè lên mọi thứ
+        container.style.display = "flex";
+        container.style.flexDirection = "column";
+        container.style.gap = "10px"; // Khoảng cách giữa các thông báo nếu có nhiều
+
+        document.body.appendChild(container);
+    }
+
+    // 2. Tạo phần tử Toast (Thiết kế nhỏ gọn)
+    const toastId = 'toast-' + Date.now();
     const toastEl = document.createElement("div");
-    toastEl.className = "toast align-items-center text-bg-danger border-0";
+
+    // Style cho thông báo: Nhỏ, bo tròn, có bóng đổ (shadow)
+    toastEl.className = "toast show align-items-center text-white bg-danger border-0 shadow-lg";
+    toastEl.id = toastId;
     toastEl.setAttribute("role", "alert");
-    toastEl.setAttribute("aria-live", "assertive");
-    toastEl.setAttribute("aria-atomic", "true");
+    toastEl.style.minWidth = "250px"; // Độ rộng vừa phải
+    toastEl.style.maxWidth = "300px";
+    toastEl.style.transition = "all 0.3s ease";
+    toastEl.style.opacity = "0"; // Bắt đầu ẩn để làm hiệu ứng hiện ra
+    toastEl.style.transform = "translateX(50px)"; // Hiệu ứng trượt từ phải sang
 
     toastEl.innerHTML = `
         <div class="d-flex">
-            <div class="toast-body">
-                <i class="bi bi-bell-fill me-2"></i>${message}
+            <div class="toast-body p-2 d-flex align-items-center">
+                <i class="bi bi-exclamation-circle-fill fs-5 me-2"></i>
+                <div>
+                    <strong class="d-block" style="font-size: 0.85rem;">Thông báo mới</strong>
+                    <span style="font-size: 0.8rem;">${message}</span>
+                </div>
             </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="this.closest('.toast').remove()"></button>
         </div>
     `;
 
+    // 3. Đưa vào container
     container.appendChild(toastEl);
-    const toast = new bootstrap.Toast(toastEl, { delay: 5000 });
-    toast.show();
-    toastEl.addEventListener("hidden.bs.toast", () => toastEl.remove());
+
+    // 4. Hiệu ứng Animation hiện ra
+    requestAnimationFrame(() => {
+        toastEl.style.opacity = "1";
+        toastEl.style.transform = "translateX(0)";
+    });
+
+    // 5. Tự động tắt sau 5 giây
+    setTimeout(() => {
+        toastEl.style.opacity = "0";
+        toastEl.style.transform = "translateX(50px)";
+        // Xóa khỏi DOM sau khi animation kết thúc
+        setTimeout(() => toastEl.remove(), 300);
+    }, 5000);
+
+    // Phát âm thanh nhẹ (tuỳ chọn)
+    playNotificationSound();
 }
 
 /**

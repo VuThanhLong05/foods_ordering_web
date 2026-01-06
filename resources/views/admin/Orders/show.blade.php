@@ -20,7 +20,7 @@
                 <div class="mb-3">
                     <label class="form-label">Khách hàng</label>
                     <p class="form-control">
-                        {{ $order->customer->name . ' - ' . $order->customer->email}}
+                        {{ $order->customer ? ($order->customer->name . ' - ' . $order->customer->email) : ($order->user->name . ' - ' . $order->user->email) }}
                     </p>
 
                 </div>
@@ -58,7 +58,7 @@
                 {{-- Trạng thái (ENUM) --}}
                 <div class="mb-3">
                     <label class="form-label">Trạng thái đơn hàng</label>
-                @switch ($order->status)
+                    @switch ($order->status)
                     @case('pending')
                     <p class="form-control" id="order-status">Đang chờ</p>
                     @break
@@ -71,7 +71,7 @@
                     @case('canceled')
                     <p class="form-control" id="order-status">Đã hủy</p>
                     @break
-                @endswitch
+                    @endswitch
 
                 </div>
 

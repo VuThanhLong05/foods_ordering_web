@@ -24,7 +24,7 @@ class CartService
     public function getCart(Request $request)
     {
         if (Auth::check()) {
-          
+
             return Cart::firstOrCreate(['customer_id' => Auth::user()->customer->id]);
         }
 

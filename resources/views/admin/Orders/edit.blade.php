@@ -23,7 +23,7 @@
                     <div class="mb-3">
                         <label class="form-label">Khách hàng</label>
                         <span class="form-control">
-                            {{ ($order->customer) ? ($order->customer->name) : ($order->user->name) . ' - ' . $order->customer->email}}
+                            {{ $order->customer ? ($order->customer->name . ' - ' . $order->customer->email) : ($order->user->name . ' - ' . $order->user->email) }}
                         </span>
                         @error('customer_id')
                         <small class="text-danger">{{ $message }}</small>

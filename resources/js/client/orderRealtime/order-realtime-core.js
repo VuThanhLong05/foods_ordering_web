@@ -1,4 +1,5 @@
 console.log("🔥 order-realtime-core loaded");
+import { loadNotificationBadge } from "../notification.js";
 
 export function subscribeOrderChannel(onMessage) {
     const AUTH_USER_ID = window.AUTH_USER_ID ?? null;
@@ -8,7 +9,7 @@ export function subscribeOrderChannel(onMessage) {
         console.log("📡 orders.user." + AUTH_USER_ID);
         window.Echo.private(`orders.user.${AUTH_USER_ID}`).listen(
             ".order.updated",
-            (e) => onMessage(e.order)
+            (e) => onMessage(e)
         );
         return;
     }
@@ -17,7 +18,7 @@ export function subscribeOrderChannel(onMessage) {
         console.log("📡 orders.guest." + GUEST_COOKIE);
         window.Echo.channel(`orders.guest.${GUEST_COOKIE}`).listen(
             ".order.updated",
-            (e) => onMessage(e.order)
+            (e) => onMessage(e)
         );
         return;
     }
@@ -29,7 +30,7 @@ export function subscribeOrderChannel(onMessage) {
             console.log("📡 orders.guest (delayed)." + updatedGuestId);
             window.Echo.channel(`orders.guest.${updatedGuestId}`).listen(
                 ".order.updated",
-                (e) => onMessage(e.order)
+                (e) => onMessage(e)
             );
         }
     }, 1000);
@@ -81,3 +82,62 @@ export function renderStatusText(status) {
     };
     return map[status] || status;
 }
+
+function incrementNotificationBadge() {
+    const badge = document.getElementById("notification-badge");
+    if (!badge) return;
+
+    let count = parseInt(badge.textContent || "0", 10);
+    badge.textContent = count + 1;
+    badge.classList.remove("d-none");
+}
+
+export { incrementNotificationBadge };
+
+function appendNotificationRealtime(payload) {
+    const list = document.getElementById("notification-list");
+    if (!list) return;
+
+    const { notification_id, order, message } = payload;
+
+    const li = document.createElement("li");
+    li.className =
+        "dropdown-item small fw-bold border-bottom notification-item";
+
+    li.innerHTML = `
+        <a href="/order/${order.id}"
+           class="d-block text-decoration-none text-dark"
+           data-id="${notification_id}">
+            <div>${message}</div>
+            <small class="text-muted">${new Date(
+                payload.created_at
+            ).toLocaleString()}</small>
+        </a>
+    `;
+
+    const link = li.querySelector("a");
+
+    link.addEventListener("click", async (e) => {
+        e.preventDefault();
+
+        await fetch(`/notifications/${notification_id}/read`, {
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": document.querySelector(
+                    'meta[name="csrf-token"]'
+                )?.content,
+            },
+        });
+
+        li.classList.remove("fw-bold");
+        loadNotificationBadge();
+
+        // ✅ dùng link.href – KHÔNG BAO GIỜ NULL
+        window.location.href = link.href;
+    });
+
+    list.prepend(li);
+}
+
+
+export { appendNotificationRealtime };

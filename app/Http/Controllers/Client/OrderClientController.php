@@ -8,6 +8,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\OrderNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -58,18 +59,32 @@ class OrderClientController extends Controller
     {
         $order = $this->orderQueryByContext($request)
             ->where('id', $id)
-            ->firstOrFail();
+                ->firstOrFail();
 
-        if ($order->status !== 'pending') {
-            $msg = 'Đơn hàng không thể hủy!';
-            return $request->wantsJson()
-                ? response()->json(['message' => $msg], 422)
-                : back()->with('error', $msg);
-        }
+            if ($order->status !== 'pending') {
+                $msg = 'Đơn hàng không thể hủy!';
+                return $request->wantsJson()
+                    ? response()->json(['message' => $msg], 422)
+                    : back()->with('error', $msg);
+            }
 
-        $order->update(['status' => 'canceled']);
+            $order->update(['status' => 'canceled']);
 
-        broadcast(new OrderStatusUpdated($order));
+            $notification = OrderNotification::create([
+                'order_id'     => $order->id,
+                'user_id'      => $order->user_id,
+                'customer_id'  => $order->customer_id,
+                'guest_cookie' => $order->customer?->guest_cookie,
+                'type'         => 'order_status',
+                'data' => [
+                    'message' => "Đơn hàng #{$order->code_order} bạn đã hủy thành công.",
+                ],
+        ]);
+
+        // 2. BROADCAST ĐÚNG CHUẨN
+        broadcast(
+            new OrderStatusUpdated($order, $notification->id)
+        );
 
         $msg = 'Hủy đơn hàng thành công!';
         return $request->wantsJson()
@@ -116,4 +131,3 @@ class OrderClientController extends Controller
             ->with('success', 'Đã thêm các sản phẩm vào giỏ hàng!');
     }
 }
-
