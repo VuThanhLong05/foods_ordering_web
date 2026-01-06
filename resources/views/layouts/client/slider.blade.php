@@ -9,10 +9,10 @@
                     <div class="slide-label">Tối EGA FOOD</div>
                     <h1 class="slide-title">PIZZA ĐẾ DÀY<br>HẢO HẠNG</h1>
                     <p class="slide-description">Thưởng thức pizza Ý truyền thống với đế dày giòn tan, phô mai béo ngậy và nguyên liệu cao cấp.</p>
-                    <button class="btn-order">
+                    <a href="{{ route('client.menuFoodItem') }}" class="btn-order">
                         ĐẶT NGAY
                         <i class="fas fa-arrow-right"></i>
-                    </button>
+                    </a >
                     <div class="slide-badge">
                         <span class="slide-badge-percent">50%</span>
                         <span class="slide-badge-text">OFF</span>
@@ -32,10 +32,10 @@
                     <div class="slide-label">Món mới hấp dẫn</div>
                     <h1 class="slide-title">BURGER BÒ<br>THƯỢNG HẠNG</h1>
                     <p class="slide-description">100% thịt bò Úc nhập khẩu, rau củ tươi ngon, sốt đặc biệt độc quyền của chúng tôi.</p>
-                    <button class="btn-order">
+                    <a href="{{ route('client.menuFoodItem') }}" class="btn-order">
                         KHÁM PHÁ NGAY
                         <i class="fas fa-arrow-right"></i>
-                    </button>
+                    </a >
                     <div class="slide-badge">
                         <span class="slide-badge-percent">30%</span>
                         <span class="slide-badge-text">OFF</span>
@@ -55,10 +55,10 @@
                     <div class="slide-label">Combo tiết kiệm</div>
                     <h1 class="slide-title">PIZZA HAWAII<br>COMBO GIA ĐÌNH</h1>
                     <p class="slide-description">2 Pizza size L + 4 Nước ngọt + 1 Salad. Hoàn hảo cho bữa tiệc gia đình cuối tuần.</p>
-                    <button class="btn-order">
+                    <a href="{{ route('client.menuFoodItem') }}" class="btn-order">
                         ĐẶT COMBO NGAY
                         <i class="fas fa-arrow-right"></i>
-                    </button>
+                    </a >
                     <div class="slide-badge">
                         <span class="slide-badge-percent">40%</span>
                         <span class="slide-badge-text">OFF</span>
