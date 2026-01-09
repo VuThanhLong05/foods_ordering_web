@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Client;
 use App\Events\Order\OrderStatusUpdated;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderNotification;
 use App\Models\Payment;
 use App\Services\InvoiceService;
 use Illuminate\Http\Request;
@@ -81,14 +82,11 @@ class PaymentController extends Controller
     public function vnpayReturn(Request $request)
     {
         $input = $request->all();
-        $order = null;
         $vnpSecureHash = $input['vnp_SecureHash'] ?? '';
         unset($input['vnp_SecureHash'], $input['vnp_SecureHashType']);
 
-        // SORT
         ksort($input);
 
-        // BUILD HASH DATA
         $hashData = [];
         foreach ($input as $key => $value) {
             if ($value !== null && $value !== '') {
@@ -97,12 +95,7 @@ class PaymentController extends Controller
         }
         $hashData = implode('&', $hashData);
 
-        // VERIFY HASH
-        $myHash = hash_hmac(
-            'sha512',
-            $hashData,
-            config('vnpay.hash_secret')
-        );
+        $myHash = hash_hmac('sha512', $hashData, config('vnpay.hash_secret'));
 
         if ($myHash !== $vnpSecureHash) {
             return redirect()
@@ -114,11 +107,22 @@ class PaymentController extends Controller
         if ($request->vnp_ResponseCode !== '00') {
 
             $order = Order::find($request->vnp_TxnRef);
+
             if ($order && $order->status === 'pending') {
-                $order->update([
-                    'status' => 'canceled',
+                $order->update(['status' => 'canceled']);
+
+                $notification = OrderNotification::create([
+                    'order_id'     => $order->id,
+                    'user_id'      => $order->user_id,
+                    'customer_id'  => $order->customer_id,
+                    'guest_cookie' => $order->customer?->guest_cookie,
+                    'type'         => 'order_status',
+                    'data' => [
+                        'message' => "Thanh toán VNPay cho đơn #{$order->code_order} thất bại",
+                    ],
                 ]);
-                broadcast(new OrderStatusUpdated($order));
+
+                broadcast(new OrderStatusUpdated($order, $notification->id));
             }
 
             return redirect()
@@ -131,9 +135,9 @@ class PaymentController extends Controller
 
         DB::transaction(function () use ($order, $request) {
             Payment::where('order_id', $order->id)->update([
-                'method' => 'vnpay',
-                'status' => 1,
-                'paid_at' => now(),
+                'method'         => 'vnpay',
+                'status'         => 1,
+                'paid_at'        => now(),
                 'transaction_id' => $request->vnp_TransactionNo,
             ]);
 
@@ -144,7 +148,18 @@ class PaymentController extends Controller
 
         $order->refresh();
 
-        broadcast(new OrderStatusUpdated($order));
+        $notification = OrderNotification::create([
+            'order_id'     => $order->id,
+            'user_id'      => $order->user_id,
+            'customer_id'  => $order->customer_id,
+            'guest_cookie' => $order->customer?->guest_cookie,
+            'type'         => 'order_status',
+            'data' => [
+                'message' => "Thanh toán VNPay thành công cho đơn #{$order->code_order}",
+            ],
+        ]);
+
+        broadcast(new OrderStatusUpdated($order, $notification->id));
 
         $this->invoiceService->sendInvoice($order);
 
